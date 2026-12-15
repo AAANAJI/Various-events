@@ -28,36 +28,42 @@ export const eventTypes = [
     id: 'exhibitions',
     title: { ar: 'المعارض', en: 'Exhibitions' },
     image: 'book-fair',
+    photos: ['svc-exhibitions-1', 'svc-exhibitions-2', 'svc-exhibitions-3', 'svc-exhibitions-4'],
     link: { route: 'work', hash: 'exhibitions' },
   },
   {
     id: 'conferences',
     title: { ar: 'المؤتمرات والملتقيات', en: 'Conferences & Forums' },
     image: 'sinclair',
+    photos: ['svc-conferences'],
     link: { route: 'work', hash: 'conferences' },
   },
   {
     id: 'festivals',
     title: { ar: 'المهرجانات والفعاليات الثقافية', en: 'Festivals & Cultural Events' },
     image: 'kleija',
+    photos: ['svc-festivals'],
     link: { route: 'work/ministry-of-culture' },
   },
   {
     id: 'meetings',
     title: { ar: 'الاجتماعات وورش العمل', en: 'Meetings & Workshops' },
     image: 'tahakom',
+    photos: ['svc-meetings'],
     link: { route: 'work/tahakom-ceos-meeting' },
   },
   {
     id: 'ceremonies',
     title: { ar: 'الاحتفالات وفعاليات الاتصال الداخلي', en: 'Ceremonies & Internal Communication Events' },
     image: 'retal',
+    photos: ['svc-ceremonies-1', 'svc-ceremonies-2'],
     link: { route: 'work', hash: 'ceremonies' },
   },
   {
     id: 'technology',
     title: { ar: 'الأنظمة والحلول التقنية للفعاليات', en: 'Event Technology Systems & Solutions' },
     image: 'saso',
+    photos: ['svc-technology'],
     link: { route: 'services/solutions', hash: 'technology' },
   },
 ]
@@ -65,6 +71,7 @@ export const eventTypes = [
 /** The seventh service is a way of buying, not a kind of event, so it is set apart. */
 export const frameworkAgreements = {
   title: { ar: 'العقود والاتفاقيات الإطارية', en: 'Framework Agreements' },
+  photos: ['svc-framework'],
 }
 
 export const solutionsIntro = {
@@ -191,6 +198,7 @@ export const solutions = [
       { ar: "المراوح الهولوجرامية", en: "Holographic fans" },
       { ar: "الشاشات المرنة والمنحنية", en: "Flexible and curved screens" },
       { ar: "الأرضيات التفاعلية", en: "Interactive floors" },
+      { ar: "الألعاب التفاعلية", en: "Interactive games" },
       { ar: "الواقع المعزز والافتراضي", en: "Augmented and virtual reality" },
       { ar: "وغيرها من التقنيات المتنوعة", en: "and other varied technologies" },
     ],
@@ -388,18 +396,18 @@ export const ownerServices = [
 // our own work (assets/img). The website lists every group on its own page
 // and does not use these.
 export const solutionSpreads = [
-  { groups: ['planning', 'project-management'], image: 'sol-planning' },
-  { groups: ['design', 'engineering'],          image: 'sol-design' },
-  { groups: ['fabrication', 'venue'],           image: 'sol-fabrication' },
-  { groups: ['avl'],                            image: 'sol-avl' },
-  { groups: ['technology'],                     image: 'sol-technology' },
-  { groups: ['agenda', 'protocol'],             image: 'sol-agenda' },
-  { groups: ['crowd', 'hospitality'],           image: 'sol-hospitality' },
-  { groups: ['advertising', 'documentation'],   image: 'sol-media' },
+  { groups: ['planning', 'project-management'], images: ['sol-planning'] },
+  { groups: ['design', 'engineering'],          images: ['sol-design-1', 'sol-design-2'] },
+  { groups: ['fabrication', 'venue'],           images: ['sol-fabrication-1', 'sol-fabrication-2'] },
+  { groups: ['avl'],                            images: ['sol-avl-1', 'sol-avl-2'] },
+  { groups: ['technology'],                     images: ['sol-technology'], fit: 'cover', pos: ['82% 50%'] },
+  { groups: ['agenda', 'protocol'],             images: ['sol-agenda-1', 'sol-agenda-2'] },
+  { groups: ['crowd', 'hospitality'],           images: ['sol-hospitality'] },
+  { groups: ['advertising', 'documentation'],   images: ['sol-media'] },
 ]
 export const ownerSpreads = [
-  { groups: ['show-planning', 'stands'],        image: 'own-planning' },
-  { groups: ['infrastructure', 'identity'],     image: 'own-identity' },
-  { groups: ['visitors', 'exhibitors'],         image: 'own-visitors' },
-  { groups: ['operations', 'closing'],          image: 'own-operations' },
+  { groups: ['show-planning', 'stands'],        images: ['own-planning'] },
+  { groups: ['infrastructure', 'identity'],     images: ['own-identity'] },
+  { groups: ['visitors', 'exhibitors'],         images: ['own-visitors'] },
+  { groups: ['operations', 'closing'],          images: ['own-operations'] },
 ]

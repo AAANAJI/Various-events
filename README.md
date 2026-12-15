@@ -157,12 +157,25 @@ edition, each as HTML and PDF, with the contents, dividers and page numbers as
 internal links.
 
 The services chapter is three kinds of page, each borrowed from v7: the kinds
-of event as a mosaic of our work (`assets/img/tile-*.jpg`, grey versions toned
-on the page like the cover's collage); the solutions as a map in the contents
-grid; then `solutionSpreads` and `ownerSpreads` in `content/services.mjs` —
-two related groups to a page, or one long list alone, beside a photograph of
-our work (`assets/img/sol-*.jpg`, `own-*.jpg`) cut with the project pages'
-chevron. Each group has a pictogram, keyed by its `id` in `v7-transform.js`.
+of event as a mosaic of our work (`photos` on each entry of `eventTypes`; a
+kind with several photographs shows them as slices of its tile); the solutions
+as a map in the contents grid; then `solutionSpreads` and `ownerSpreads` in
+`content/services.mjs` — two related groups to a page, or one long list alone,
+beside a panel of one or two photographs (`images`) cut with the project
+pages' chevron. A single wide photograph is shown whole on a navy field rather
+than cropped to the panel's height, unless the spread says `fit: 'cover'`.
+Each group has a pictogram, keyed by its `id` in `v7-transform.js`.
+
+Project pages read `profile` in `content/projects.mjs`. `photos` and `layout`
+set the photographs in the page's frame (`one`, `stack2`, `inset`, `hero2`,
+`hero3`, `bands`, `quad`, `wide`); `gallery` adds a second page of photographs
+alone. A project with `pages: 'parts'` gives each part a page of its own, and
+a part can name the logo of its edition, the event's logo and a `trophy`: a
+part with a trophy gets the award page — gold where the others are green,
+its photographs framed, the trophy beside the citation.
+
+The cover and the vision page carry the identity's shards: the mark's four
+chevrons, set large and translucent (`shards()` in `v7-transform.js`).
 
 Needs Playwright with Chromium (resolved from `node_modules` or the global
 install); the website itself still needs nothing. `dist-profile/` is
@@ -176,20 +189,24 @@ The copy is the client's approved copy deck (2026 revision). Nothing is
 invented; where the deck has a gap, the site leaves it out rather than filling
 it.
 
-**Figures** — `content/stats.mjs` is the only file to edit. Two are published,
-both stated in the copy deck: 160+ events and exhibitions, 100+ clients. Team
-size, founding year and m² fabricated are still outstanding (copy deck B1–B3);
-add an entry and it renders.
+**Figures** — `content/stats.mjs` is the only file to edit. Two are published
+on the website, both stated in the copy deck: 160+ events and exhibitions,
+100+ clients. The profile no longer has a figures page (removed at the
+client's request).
 
-**Project photographs** — 11 of the 22 projects have photographs. The other 11
-render a branded panel (the star on navy, with the client's name) in place of
-the photo, so nothing reads as broken. Drop a JPEG into `assets/img/` as
-`<name>-<width>.jpg` and set `image:` in `content/projects.mjs`.
+**Project photographs** — all 20 projects have photographs, supplied by the
+client per page. Several of the photographs the client supplied for the
+services chapter and the mission page were collected from the web rather than
+taken at VARIOUS projects; the client is to confirm the right to use them.
 
-**Client logos** — the website's clients page and the profile show the 22 logos found (`assets/clients/`; official sites or public logo libraries,
-mapped by `logo:` in `content/clients.mjs`); the other clients stay as names.
-Replace any of them with the vector logo once supplied, together with each
-government entity's permission to use its logo (copy deck E2).
+**Client logos** — 23 of the 24 clients have a logo (`assets/clients/`;
+official sites, public logo libraries, or the client's own files, mapped by
+`logo:` in `content/clients.mjs`). L'Oasis Chocolate stays as a name: the
+client did not recognise the mark we had found. The previous Snood logo is a
+500px file from the company's public profile; a vector is requested.
+
+**Links the client asked for** — a technologies catalogue, the studio, and a
+film for each Snood project: no URLs have been supplied yet.
 
 **Social URLs** — the copy deck gives handles only. Instagram and X are
 unambiguous; LinkedIn is linked as a company page and YouTube as an

@@ -1,4 +1,5 @@
-// The portfolio — 22 projects, from the client's approved copy deck.
+// The portfolio — 20 projects, from the client's approved copy deck and the
+// client's own revisions to it.
 //
 // One file feeds both outputs: the website's work pages and the printed
 // profile. Two rules from the client's feedback are built into the data
@@ -16,6 +17,12 @@
 // broken layout; dropping a JPEG into assets/img and naming it here is the
 // whole fix.
 //
+// `profile` is read by the printed profile only: the photographs a page shows
+// and how they are arranged (profile/v7-transform.js names the layouts), an
+// extra page of photographs (`gallery`), and — on a part that has its own page —
+// the logo of that edition, the event's logo and the trophy. The website keeps
+// using `image`.
+//
 // `client` is the roster name in content/clients.mjs, so the clients page can
 // link each name to its work. It is null where the copy deck does not name a
 // contracting client.
@@ -25,8 +32,8 @@ export const categories = [
     id: 'exhibitions',
     title: { ar: 'المعارض والأجنحة', en: 'Exhibitions & Pavilions' },
     note: {
-      ar: 'ثلاثة من هذه الأجنحة نُفِّذت في نسخة واحدة من معرض الصحة العالمي 2024 — لثلاث جهات مختلفة.',
-      en: 'Three of these stands were delivered at a single edition of the Global Health Exhibition 2024 — for three different clients.',
+      ar: 'ثلاثة من هذه الأجنحة نُفِّذت في معرض الصحة العالمي — لثلاث جهات مختلفة.',
+      en: 'Three of these stands were delivered at the Global Health Exhibition — for three different clients.',
     },
   },
   {
@@ -43,6 +50,7 @@ export const projects = [
   {
     slug: 'moh-nonprofit-pavilion',
     image: 'moh-nonprofit',
+    profile: { photos: ['moh-a'], layout: 'wide' },
     category: 'exhibitions',
     client: "وزارة الصحة",
     title: {
@@ -59,21 +67,23 @@ export const projects = [
   {
     slug: 'health-endowment-fund',
     image: 'health-endowment',
+    profile: { layout: 'bands' },
     category: 'exhibitions',
     client: "صندوق الوقف الصحي",
     title: {
-      ar: "صندوق الوقف الصحي — مشروعان",
-      en: "Health Endowment Fund — Two Projects",
+      ar: "صندوق الوقف الصحي — ثلاثة مشاريع",
+      en: "Health Endowment Fund — Three Projects",
     },
     text: {
-      ar: "مشروعان مع صندوق الوقف الصحي: جناح تفاعلي في معرض الصحة العالمي 2024 يبرز الابتكار في القطاع الصحي، وجناح في برج الساعة بمكة المكرمة. صمّمنا الاثنين ونفّذناهما.",
-      en: "Two projects with the Health Endowment Fund: an interactive stand at the Global Health Exhibition 2024 spotlighting innovation in the health sector, and a stand at the Clock Tower in Makkah. We designed and delivered both.",
+      ar: "ثلاثة مشاريع مع صندوق الوقف الصحي: جناح تفاعلي في معرض الصحة العالمي 2024 يبرز الابتكار في القطاع الصحي، وجناح في برج الساعة بمكة المكرمة، وجناح اليوم العالمي للسكري بالرياض. صمّمنا الأجنحة الثلاثة ونفّذناها.",
+      en: "Three projects with the Health Endowment Fund: an interactive stand at the Global Health Exhibition 2024 spotlighting innovation in the health sector, a stand at the Clock Tower in Makkah, and a World Diabetes Day stand in Riyadh. We designed and delivered all three.",
     },
     types: [{ ar: "جناح معرض", en: "Exhibition stand" }, { ar: "جناح", en: "Stand" }],
     scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "ضيافة", en: "Hospitality" }, { ar: "هدايا", en: "Gifts" }, { ar: "تغطية إعلامية", en: "Media coverage" }],
     parts: [
       {
         title: { ar: "معرض الصحة العالمي — الرياض", en: "Global Health Exhibition — Riyadh" },
+        image: 'hef-ghe',
         text: {
           ar: "جناح تفاعلي يبرز الابتكار في القطاع الصحي.",
           en: "An interactive stand spotlighting innovation in the health sector.",
@@ -82,9 +92,19 @@ export const projects = [
       },
       {
         title: { ar: "برج الساعة — مكة المكرمة", en: "Clock Tower — Makkah" },
+        image: 'hef-clock',
         text: {
           ar: "جناح في أحد أكثر المواقع ازدحامًا في المملكة، بمتطلبات تركيب وتشغيل خاصة.",
           en: "A stand in one of the Kingdom's busiest locations, with its own installation and operating constraints.",
+        },
+        scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
+      },
+      {
+        title: { ar: "اليوم العالمي للسكري — الرياض", en: "World Diabetes Day — Riyadh" },
+        image: 'hef-diabetes',
+        text: {
+          ar: "جناح توعوي في أحد المجمعات التجارية بمناسبة اليوم العالمي للسكري.",
+          en: "An awareness stand in a shopping mall for World Diabetes Day.",
         },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
       },
@@ -93,22 +113,23 @@ export const projects = [
   {
     slug: 'obeikan-health',
     image: 'obeikan',
+    profile: { photos: ['obeikan-b'] },
     category: 'exhibitions',
     client: "العبيكان",
     title: {
-      ar: "العبيكان الصحية — معرض الصحة العالمي 2024",
-      en: "Obeikan Health — Global Health Exhibition 2024",
+      ar: "العبيكان — معرض الصحة العالمي 2025",
+      en: "Obeikan — Global Health Exhibition 2025",
     },
     text: {
-      ar: "شاركت العبيكان الصحية في معرض الصحة العالمي 2024 بالرياض. صمّمنا جناحها ونفّذناه، مع الضيافة والتغطية الإعلامية — وهو ثالث جناح ننفّذه في النسخة نفسها.",
-      en: "Obeikan Health took part in the Global Health Exhibition 2024 in Riyadh. We designed and delivered their stand, with hospitality and media coverage — the third stand we built at that same edition.",
+      ar: "نفّذنا جناح شركة العبيكان في معرض الصحة العالمي 2025 بتصميم عصري أنيق ومخطط عملي. جاء هذا الجناح ليبرز ابتكار العبيكان في حلول وتغليف المنتجات الصحية.",
+      en: "We delivered Obeikan's stand at the Global Health Exhibition 2025 with an elegant, contemporary design and a practical layout. The stand showcased Obeikan's innovation in healthcare product solutions and packaging.",
     },
     types: [{ ar: "جناح معرض", en: "Exhibition stand" }],
-    scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "ضيافة", en: "Hospitality" }, { ar: "تغطية إعلامية", en: "Media coverage" }],
+    scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "تغطية إعلامية", en: "Media coverage" }],
   },
   {
     slug: 'moe-education-exhibition',
-    image: null,
+    image: 'moe-a',
     category: 'exhibitions',
     client: "وزارة التعليم",
     title: {
@@ -125,6 +146,7 @@ export const projects = [
   {
     slug: 'ministry-of-culture',
     image: 'saudi-cup',
+    profile: { pages: 'parts' },
     category: 'exhibitions',
     client: "وزارة الثقافة",
     title: {
@@ -142,15 +164,17 @@ export const projects = [
       {
         title: { ar: "كأس السعودية", en: "The Saudi Cup" },
         image: 'saudi-cup',
+        profile: { photos: ['saudi-cup-b', 'saudi-cup-a'], layout: 'inset' },
         text: {
-          ar: "أحد أبرز الأحداث الرياضية في المملكة. صمّمنا تجهيزات الحدث ونفّذناها بالكامل.",
-          en: "One of the Kingdom's landmark sporting events. We designed and delivered the full event build.",
+          ar: "كأس السعودية أحد أبرز الأحداث الرياضية في المملكة، وأغلى سباقات الخيل في العالم. نفّذنا لوزارة الثقافة تجهيزات الحدث، من البوابات والممرات إلى المجسّمات واللوحات، بتفاصيل تعكس الهوية الثقافية السعودية.",
+          en: "The Saudi Cup is one of the Kingdom's landmark sporting events and the world's richest horse race. For the Ministry of Culture we built the event's installations, from gateways and walkways to feature structures and signage, with details that reflect Saudi cultural identity.",
         },
-        scope: [{ ar: "حدث رياضي", en: "Sporting event" }, { ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
+        scope: [{ ar: "حدث رياضي", en: "Sporting event" }, { ar: "تنفيذ", en: "Delivery" }],
       },
       {
         title: { ar: "معرض الكتاب", en: "The Book Fair" },
         image: 'book-fair',
+        profile: { photos: ['book-fair-a', 'book-fair-b', 'book-fair-c'], layout: 'hero2', split: [1.5, 1] },
         text: {
           ar: "جناح الوزارة في معرض الكتاب: مساحات تحتفي بالمحتوى وتُيسّر حركة الزوار. صمّمناه ونفّذناه، ووفّرنا الهدايا والمضيفين.",
           en: "The Ministry's stand at the Book Fair: spaces that celebrate content and ease visitor flow. We designed and delivered it, and supplied gifts and hosts.",
@@ -160,6 +184,7 @@ export const projects = [
       {
         title: { ar: "مهرجان الكليجا", en: "Kleija Festival" },
         image: 'kleija',
+        profile: { photos: ['kleija-b'] },
         text: {
           ar: "مهرجان بهوية مكانية تحتفي بالموروث وتجربة عائلية تنتقل بين الأجنحة والمسرح ومناطق التفاعل. صمّمناه ونفّذناه، ووفّرنا الهدايا والمضيفين.",
           en: "A festival with a sense of place that celebrates heritage, and a family experience moving between stalls, stage, and interaction zones. We designed and delivered it, and supplied gifts and hosts.",
@@ -169,6 +194,7 @@ export const projects = [
       {
         title: { ar: "يوم خصوصية البيانات", en: "Data Privacy Day" },
         image: 'data-privacy',
+        profile: { photos: ['data-privacy-a', 'data-privacy-b'], layout: 'inset' },
         text: {
           ar: "فعالية توعوية بمناطق تفاعلية قرّبت موضوعًا تقنيًا من جمهور واسع. صمّمناها ونفّذناها.",
           en: "An awareness event with interaction zones that made a technical subject accessible to a broad audience. We designed and delivered it.",
@@ -180,6 +206,7 @@ export const projects = [
   {
     slug: 'saso-boulevard-city',
     image: 'saso',
+    profile: { photos: ['saso-a', 'saso-b'], layout: 'inset' },
     category: 'exhibitions',
     client: "الهيئة السعودية للمواصفات والمقاييس والجودة",
     title: {
@@ -197,40 +224,82 @@ export const projects = [
   {
     slug: 'snood-hotels',
     image: 'snood-new',
+    profile: { pages: 'parts' },
     category: 'exhibitions',
     client: "فنادق سنود",
     title: {
-      ar: "فنادق سنود — أربع مشاركات في ثلاث سنوات",
-      en: "Snood Hotels — Four Participations in Three Years",
+      ar: "فنادق سنود — خمس مشاركات",
+      en: "Snood Hotels — Five Participations",
     },
     text: {
-      ar: "شراكة ممتدة مع فنادق سنود عبر أربع مشاركات في ثلاث سنوات، امتدّت عبر تغيير هوية العميل: نسختان من معرض الحج والعمرة بجدة سوبر دوم — تضمّنت نسخة 2025 تدشينًا — ونسختان من منتدى العمرة والزيارة. صمّمنا الأجنحة الأربعة ونفّذناها، ونال جناح 2026 جائزة أفضل جناح في المنتدى.",
-      en: "An extended partnership with Snood Hotels across four participations in three years, spanning a change in the client's brand identity: two editions of the Hajj & Umrah Expo at Jeddah Super Dome — the 2025 edition including a launch — and two editions of the Umrah & Ziyarah Forum. We designed and delivered all four stands, and the 2026 stand was awarded Best Booth at the forum.",
+      ar: "شراكة ممتدة مع فنادق سنود عبر خمس مشاركات، امتدّت عبر تغيير هوية العميل: ثلاث نسخ من مؤتمر ومعرض الحج بجدة سوبر دوم — تضمّنت نسخة 2025 تدشينًا — ونسختان من منتدى العمرة والزيارة. صمّمنا الأجنحة الخمسة ونفّذناها، ونال جناحا 2026 جائزتين: أفضل جناح في منتدى العمرة والزيارة، والتميز الشامل في مؤتمر ومعرض الحج.",
+      en: "An extended partnership with Snood Hotels across five participations, spanning a change in the client's brand identity: three editions of the Hajj Conference & Exhibition at Jeddah Super Dome — the 2025 edition including a launch — and two editions of the Umrah & Ziyarah Forum. We designed and delivered all five stands, and the two 2026 stands each won an award: Best Booth at the Umrah & Ziyarah Forum, and Overall Excellence at the Hajj Conference & Exhibition.",
     },
     types: [{ ar: "جناح معرض", en: "Exhibition stand" }],
     scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "تدشين", en: "Launch" }],
-    award: { ar: "جائزة أفضل جناح · منتدى العمرة والزيارة 2026", en: 'Best Booth · Umrah & Ziyarah Forum 2026' },
+    award: { ar: "جائزتان في 2026 · منتدى العمرة والزيارة ومؤتمر ومعرض الحج", en: 'Two awards in 2026 · Umrah & Ziyarah Forum and Hajj Conference & Exhibition' },
     parts: [
       {
-        title: { ar: "معرض الحج والعمرة — جدة سوبر دوم", en: "Hajj & Umrah Expo — Jeddah Super Dome" },
+        title: { ar: "مؤتمر ومعرض الحج 2024", en: "Hajj Conference & Exhibition 2024" },
         group: { ar: "الهوية القديمة", en: "Previous identity" },
-        image: 'snood-old',
+        image: 'snood-h24',
+        text: {
+          ar: "جناح سنود في مؤتمر ومعرض الحج 2024 بجدة سوبر دوم، بهويتها القديمة. صمّمنا الجناح ونفّذناه.",
+          en: "Snood's stand at the Hajj Conference & Exhibition 2024, Jeddah Super Dome, under its previous identity. We designed and delivered it.",
+        },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
+        profile: { photos: ['snood-h24'], logo: 'snood-old.png', eventLogo: 'event-hajj.png' },
       },
       {
         title: { ar: "منتدى العمرة والزيارة", en: "Umrah & Ziyarah Forum" },
+        image: 'snood-u25-a',
+        text: {
+          ar: "جناح سنود في منتدى العمرة والزيارة بهويتها القديمة. صمّمنا الجناح ونفّذناه.",
+          en: "Snood's stand at the Umrah & Ziyarah Forum under its previous identity. We designed and delivered it.",
+        },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
+        profile: { photos: ['snood-u25-a', 'snood-u25-b'], layout: 'stack2', captions: [null, { ar: 'لحظة التكريم', en: 'The honoring moment' }], group: { ar: "الهوية القديمة", en: "Previous identity" }, logo: 'snood-old.png', eventLogo: 'event-umrah.png' },
       },
       {
-        title: { ar: "معرض الحج والعمرة — جدة سوبر دوم", en: "Hajj & Umrah Expo — Jeddah Super Dome" },
+        title: { ar: "مؤتمر ومعرض الحج 2025", en: "Hajj Conference & Exhibition 2025" },
         group: { ar: "الهوية الجديدة", en: "New identity" },
-        image: 'snood-new',
+        image: 'snood-h25-a',
+        text: {
+          ar: "جناح سنود في مؤتمر ومعرض الحج 2025 بهويتها الجديدة، وتضمّنت المشاركة تدشينًا. صمّمنا الجناح ونفّذناه.",
+          en: "Snood's stand at the Hajj Conference & Exhibition 2025 under its new identity, with a launch held as part of the participation. We designed and delivered it.",
+        },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "تدشين", en: "Launch" }],
+        profile: { photos: ['snood-h25-a', 'snood-h25-b', 'snood-h25-c', 'snood-h25-d'], layout: 'hero3', eventLogo: 'event-hajj.png' },
       },
       {
-        title: { ar: "منتدى العمرة والزيارة", en: "Umrah & Ziyarah Forum" },
-        award: { ar: "جائزة أفضل جناح", en: "Best Booth" },
+        title: { ar: "منتدى العمرة والزيارة 2026", en: "Umrah & Ziyarah Forum 2026" },
+        image: 'snood-u26-a',
+        award: { ar: "جائزة أفضل جناح", en: "Best Booth Award" },
+        text: {
+          ar: "جناح سنود في منتدى العمرة والزيارة 2026، ونال جائزة أفضل جناح في المنتدى. صمّمنا الجناح ونفّذناه.",
+          en: "Snood's stand at the Umrah & Ziyarah Forum 2026, which won the forum's Best Booth Award. We designed and delivered it.",
+        },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
+        profile: {
+          photos: ['snood-u26-a', 'seq-5', 'snood-u26-b'], captions: [null, { ar: 'لحظة استلام الجائزة', en: 'Receiving the award' }, null],
+          group: { ar: "الهوية الجديدة", en: "New identity" }, eventLogo: 'event-umrah.png', trophy: 'award-umrah-2026',
+          awardBy: { ar: "منتدى العمرة والزيارة 2026", en: "Umrah & Ziyarah Forum 2026" },
+        },
+      },
+      {
+        title: { ar: "مؤتمر ومعرض الحج 2026", en: "Hajj Conference & Exhibition 2026" },
+        image: 'snood-h26-b',
+        award: { ar: "جائزة التميز الشامل — فئة الأجنحة المتوسطة", en: "Overall Excellence Award — Medium Stands" },
+        text: {
+          ar: "جناح سنود في مؤتمر ومعرض الحج 2026 بطابع عمراني تراثي، ونال جائزة المعرض للتميز: التميز الشامل في فئة الأجنحة المتوسطة. صمّمنا الجناح ونفّذناه.",
+          en: "Snood's stand at the Hajj Conference & Exhibition 2026, built in a heritage architectural style, which won the exhibition's excellence award: Overall Excellence in the medium stands category. We designed and delivered it.",
+        },
+        scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
+        profile: {
+          photos: ['snood-h26-b', 'snood-h26-c', 'snood-h26-e'],
+          group: { ar: "الهوية الجديدة", en: "New identity" }, eventLogo: 'event-hajj.png', trophy: 'award-hajj-2026',
+          awardBy: { ar: "جائزة معرض HCE للتميز · مؤتمر ومعرض الحج 2026", en: "HCE Excellence Awards · Hajj Conference & Exhibition 2026" },
+        },
       },
     ],
   },
@@ -251,24 +320,9 @@ export const projects = [
     scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "ضيافة", en: "Hospitality" }, { ar: "تغطية إعلامية", en: "Media coverage" }, { ar: "شاشات منحنية", en: "Curved screens" }],
   },
   {
-    slug: 'mindware-black-hat',
-    image: null,
-    category: 'exhibitions',
-    client: "مايندوير",
-    title: {
-      ar: "مايندوير — معرض Black Hat",
-      en: "Mindware — Black Hat MEA",
-    },
-    text: {
-      ar: "شاركت مايندوير في معرض Black Hat 2023 بالرياض بجناح عرضت فيه حلولها في الأمن السيبراني. نفّذنا الجناح — ثاني جناح ننفّذه في هذا المعرض.",
-      en: "Mindware took part in Black Hat MEA 2023 in Riyadh with a stand presenting its cybersecurity solutions. We delivered it — the second stand we have built at this show.",
-    },
-    types: [{ ar: "جناح معرض", en: "Exhibition stand" }],
-    scope: [{ ar: "تنفيذ", en: "Delivery" }],
-  },
-  {
     slug: 'nova-medical',
     image: 'nova-medical',
+    profile: { photos: ['nova-a', 'nova-b'], layout: 'stack2' },
     category: 'exhibitions',
     client: "نوفا الطبية",
     title: {
@@ -276,31 +330,15 @@ export const projects = [
       en: "Nova Medical",
     },
     text: {
-      ar: "شاركت نوفا لطب الأسنان في معرض الطب التجميلي بجناح استعرضت فيه أحدث تقنيات المجال. نفّذنا الجناح.",
-      en: "Nova Dental took part in the Aesthetic Medicine Exhibition with a stand presenting the field's latest techniques. We delivered it.",
-    },
-    types: [{ ar: "جناح معرض", en: "Exhibition stand" }],
-    scope: [{ ar: "تنفيذ", en: "Delivery" }],
-  },
-  {
-    slug: 'sera-leap',
-    image: null,
-    category: 'exhibitions',
-    client: "سيرا",
-    title: {
-      ar: "سيرا — مؤتمر LEAP",
-      en: "Sera — LEAP",
-    },
-    text: {
-      ar: "شاركت سيرا في مؤتمر LEAP 2023 بمركز الرياض فرونت، وعرضت حلولها في السفر والسياحة. نفّذنا جناحها.",
-      en: "Sera took part in LEAP 2023 at Riyadh Front Exhibition Center, presenting its travel and tourism solutions. We delivered their stand.",
+      ar: "شاركت نوفا لطب الأسنان في معرض الطب التجميلي بجناح استعرضت فيه أحدث تقنيات المجال.",
+      en: "Nova Dental took part in the Aesthetic Medicine Exhibition with a stand presenting the field's latest techniques.",
     },
     types: [{ ar: "جناح معرض", en: "Exhibition stand" }],
     scope: [{ ar: "تنفيذ", en: "Delivery" }],
   },
   {
     slug: 'trax',
-    image: null,
+    image: 'trax-a',
     category: 'exhibitions',
     client: "تراكس",
     title: {
@@ -317,56 +355,54 @@ export const projects = [
   {
     slug: 'hayat-mall',
     image: 'hayat-mall',
-    category: 'exhibitions',
+    profile: { layout: 'quad' },
+    category: 'ceremonies',
     client: "حياة مول",
     title: {
-      ar: "حياة مول — مشروعان",
-      en: "Hayat Mall — Two Projects",
+      ar: "حياة مول — ثلاثة مشاريع",
+      en: "Hayat Mall — Three Projects",
     },
     text: {
-      ar: "مشروعان مع إدارة حياة مول بالرياض: جناح موسمي، وتجهيزات رمضان. نفّذنا الاثنين.",
-      en: "Two projects with Hayat Mall management in Riyadh: a seasonal stand, and the Ramadan build. We delivered both.",
+      ar: "ثلاث فعاليات موسمية مع إدارة حياة مول بالرياض: شهر رمضان، وعيد الفطر، ويوم الأم العالمي. نفّذنا الثلاث.",
+      en: "Three seasonal events with Hayat Mall management in Riyadh: Ramadan, Eid al-Fitr, and Mother's Day. We delivered all three.",
     },
-    types: [{ ar: "جناح", en: "Stand" }],
+    types: [{ ar: "فعالية موسمية", en: "Seasonal event" }],
     scope: [{ ar: "تنفيذ", en: "Delivery" }],
     parts: [
       {
-        title: { ar: "جناح موسمي", en: "Seasonal stand" },
+        title: { ar: "فعالية شهر رمضان", en: "Ramadan Event" },
+        image: 'hayat-ramadan-2',
         text: {
-          ar: "جناح بتخطيط لحركة الزوار يناسب مساحة تجارية مفتوحة.",
-          en: "A stand with visitor-flow planning suited to an open retail space.",
+          ar: "مجسّمات وإضاءات رمضانية في ساحات المول.",
+          en: "Ramadan feature structures and lighting in the mall's courts.",
+        },
+        scope: [{ ar: "تنفيذ", en: "Delivery" }],
+        profile: { photos: ['hayat-ramadan-1', 'hayat-ramadan-2'] },
+      },
+      {
+        title: { ar: "فعالية عيد الفطر", en: "Eid al-Fitr Event" },
+        image: 'hayat-eid',
+        text: {
+          ar: "منصة عروض وفعاليات العيد.",
+          en: "A stage for the Eid shows and activities.",
         },
         scope: [{ ar: "تنفيذ", en: "Delivery" }],
       },
       {
-        title: { ar: "تجهيزات رمضان", en: "Ramadan build" },
+        title: { ar: "فعالية يوم الأم العالمي", en: "Mother's Day Event" },
+        image: 'hayat-mothers',
         text: {
-          ar: "تجهيز المول لموسم رمضان.",
-          en: "The mall's Ramadan seasonal build.",
+          ar: "ركن احتفالي بيوم الأم العالمي.",
+          en: "A celebratory corner for Mother's Day.",
         },
         scope: [{ ar: "تنفيذ", en: "Delivery" }],
       },
     ],
   },
   {
-    slug: 'regional-hq-dialogues',
-    image: null,
-    category: 'conferences',
-    client: "برنامج المقرات الإقليمية",
-    title: {
-      ar: "برنامج المقرات الإقليمية — الحوارات",
-      en: "Saudi Regional Headquarters Program — Dialogues",
-    },
-    text: {
-      ar: "حوارات برنامج المقرات الإقليمية. نفّذنا الفعالية.",
-      en: "The Saudi Regional Headquarters Program Dialogues. We delivered the event.",
-    },
-    types: [{ ar: "فعالية", en: "Event" }],
-    scope: [{ ar: "تنفيذ", en: "Delivery" }],
-  },
-  {
     slug: 'tahakom-ceos-meeting',
     image: 'tahakom',
+    profile: { photos: ['tahakom-a', 'tahakom-b'], layout: 'stack2', gallery: { photos: ['tahakom-c', 'tahakom-d'], layout: 'cols2' } },
     category: 'conferences',
     client: "شركة تحكم التقنية",
     title: {
@@ -383,6 +419,7 @@ export const projects = [
   {
     slug: 'investment-forum',
     image: 'investment-forum',
+    profile: { photos: ['invest-a', 'invest-b', 'invest-c'], layout: 'hero2' },
     category: 'conferences',
     client: null,
     title: {
@@ -390,11 +427,11 @@ export const projects = [
       en: "International Investment Forum",
     },
     text: {
-      ar: "الملتقى الدولي للاستثمار في المملكة. نفّذنا أعمال تجهيز ضمن الملتقى.",
-      en: "The International Investment Forum in the Kingdom. We delivered build works within the forum.",
+      ar: "تنفيذ وتجهيز وإدارة الملتقى الدولي للاستثمار، بدءًا من تصميم وتنفيذ الأجنحة والبوثات التعريفية للجهات المشاركة، وتجهيز المساحات وفق الهوية البصرية للملتقى، لضمان تقديم تجربة متكاملة واحترافية للمشاركين والزوار.",
+      en: "Delivery, fit-out and management of the International Investment Forum — from designing and building the stands and information booths of the participating entities to preparing the spaces in line with the forum's visual identity — to give participants and visitors an integrated, professional experience.",
     },
-    types: [{ ar: "مؤتمر", en: "Conference" }],
-    scope: [{ ar: "تنفيذ", en: "Delivery" }],
+    types: [{ ar: "ملتقى", en: "Forum" }],
+    scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "تجهيز", en: "Fit-out" }, { ar: "إدارة", en: "Management" }],
   },
   {
     slug: 'sinclair',
@@ -415,6 +452,7 @@ export const projects = [
   {
     slug: 'passports-founding-day',
     image: 'passports-founding-day',
+    profile: { photos: ['passports-a', 'passports-b'], layout: 'stack2', gallery: { photos: ['passports-c', 'passports-d', 'passports-e'], layout: 'big2' } },
     category: 'ceremonies',
     client: "المديرية العامة للجوازات",
     title: {
@@ -431,6 +469,7 @@ export const projects = [
   {
     slug: 'tahakom-great-place-to-work',
     image: 'tahakom-gptw',
+    profile: { photos: ['gptw-b', 'gptw-a', 'gptw-c'], layout: 'hero2' },
     category: 'ceremonies',
     client: "شركة تحكم التقنية",
     title: {
@@ -463,6 +502,7 @@ export const projects = [
   {
     slug: 'retal-annual-ceremony',
     image: 'retal',
+    profile: { photos: ['retal-a', 'retal-b'], layout: 'stack2' },
     category: 'ceremonies',
     client: "رتال العقارية",
     title: {
@@ -480,6 +520,7 @@ export const projects = [
   {
     slug: 'sab-founding-day',
     image: 'sab-founding-day',
+    profile: { photos: ['sab-a', 'sab-d'], layout: 'inset', inset: [250, 250], gallery: { photos: ['sab-b', 'sab-c'], layout: 'cols2' } },
     category: 'ceremonies',
     client: "البنك الأول",
     title: {
@@ -493,21 +534,28 @@ export const projects = [
     types: [{ ar: "احتفالية", en: "Celebration" }],
     scope: [{ ar: "تنفيذ", en: "Delivery" }],
   },
+  {
+    slug: 'othaim-mall',
+    image: 'othaim-a',
+    category: 'ceremonies',
+    client: "العثيم مول",
+    title: {
+      ar: "العثيم مول — احتفالية عيد الفطر",
+      en: "Al Othaim Mall — Eid al-Fitr Celebration",
+    },
+    text: {
+      ar: "احتفالية عيد الفطر المبارك في 10 مولات للعثيم مول في أنحاء المملكة. صمّمنا الاحتفالية وجهّزناها، ووفّرنا المنظمين والهدايا والفرق الاستعراضية.",
+      en: "Eid al-Fitr celebrations in 10 Al Othaim Mall locations across the Kingdom. We designed and set up the celebrations, and provided the organizers, gifts and performance troupes.",
+    },
+    types: [{ ar: "فعالية", en: "Event" }],
+    scope: [{ ar: "تصميم", en: "Design" }, { ar: "تجهيز", en: "Fit-out" }, { ar: "منظمون", en: "Organizers" }, { ar: "هدايا", en: "Gifts" }, { ar: "فرق استعراضية", en: "Performance troupes" }],
+  },
 ]
 
 export const workIntro = {
   eyebrow: { ar: 'أعمالنا', en: 'Our Work' },
   lead: {
-    ar: 'من كأس السعودية إلى المعارض الدولية، ومن أجنحة الوزارات إلى احتفالات الشركات.',
-    en: 'From the Saudi Cup to international exhibitions, from ministry pavilions to corporate celebrations.',
+    ar: 'مشاريع نفّذناها لوزارات وهيئات حكومية وشركات رائدة: أجنحة معارض، ومؤتمرات وملتقيات، واحتفالات وفعاليات — نعرضها كما نُفِّذت على أرض الواقع.',
+    en: 'Projects delivered for ministries, government bodies and leading companies — exhibition stands, conferences and forums, celebrations and events — shown as they were built on site.',
   },
 }
-
-
-// Projects the client has asked to add but has not yet sent copy or
-// photographs for. The profile gives each a page that says what is missing;
-// the website leaves them out until they are complete.
-export const pendingProjects = [
-  { slug: 'othaim-mall', image: null, category: 'exhibitions', client: null,
-    title: { ar: 'العثيم مول', en: 'Othaim Mall' }, text: { ar: 'بانتظار وصف المشروع وصوره.', en: 'Project description and photographs to be supplied.' }, types: [], scope: [] },
-]

@@ -26,6 +26,7 @@ export const contact = {
   websiteHref: 'https://variousevent.com',
   address: { ar: 'الرياض، المملكة العربية السعودية', en: 'Riyadh, Saudi Arabia' },
   // Handles as the client confirmed them: one handle on every network.
+  socialHandle: '@variousevent',
   social: [
     { id: 'linkedin',  label: 'LinkedIn',  handle: 'variousevent',  href: 'https://www.linkedin.com/company/variousevent' },
     { id: 'instagram', label: 'Instagram', handle: '@variousevent', href: 'https://www.instagram.com/variousevent' },

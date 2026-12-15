@@ -34,22 +34,33 @@ async function loadPlaywright() {
 const imgDir = join(ROOT, 'assets/img')
 const dataUri = (mime, buf) => `data:${mime};base64,${buf.toString('base64')}`
 /** The 1600px variant if there is one, else the largest the repository has. */
-function photo(name) {
+function photoFile(name) {
   const widths = readdirSync(imgDir).map(f => new RegExp(`^${name}-(\\d+)\\.jpg$`).exec(f)).filter(Boolean).map(m => +m[1]).sort((a, b) => a - b)
   if (!widths.length) throw new Error(`no photograph named ${name}`)
   const w = widths.includes(1600) ? 1600 : widths[widths.length - 1]
-  return dataUri('image/jpeg', readFileSync(join(imgDir, `${name}-${w}.jpg`)))
+  return readFileSync(join(imgDir, `${name}-${w}.jpg`))
+}
+/** A JPEG's pixel size, read from its frame header: the layouts need each photograph's proportions. */
+function jpegSize(buf) {
+  for (let i = 2; i < buf.length;) {
+    if (buf[i] !== 0xff) { i++; continue }
+    const m = buf[i + 1]
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) }
+    i += 2 + buf.readUInt16BE(i + 2)
+  }
+  throw new Error('not a JPEG')
 }
 
 // The profile is built from the same content files as the website, so the
 // two cannot disagree: this is the client's approved copy deck.
 const load = async f => import(pathToFileURL(join(ROOT, 'content', f)).href)
-const [site, pages, services, projects, clients, stats] = await Promise.all(
-  ['site', 'pages', 'services', 'projects', 'clients', 'stats'].map(f => load(`${f}.mjs`)))
+const [site, pages, services, projects, clients] = await Promise.all(
+  ['site', 'pages', 'services', 'projects', 'clients'].map(f => load(`${f}.mjs`)))
 
 const content = {
   brand: site.brand,
   contact: site.contact,
+  workLead: projects.workIntro.lead,
   contactLinks: { whatsapp: site.contact.whatsappHref },
   legal: {
     ar: 'شركة الفعاليات المتنوعة لتنظيم المعارض والمؤتمرات — سجل تجاري 1010960212',
@@ -59,30 +70,48 @@ const content = {
   eventTypes: services.eventTypes, frameworkAgreements: services.frameworkAgreements,
   solutions: services.solutions, ownerServices: services.ownerServices,
   solutionSpreads: services.solutionSpreads, ownerSpreads: services.ownerSpreads,
-  projects: [...projects.projects, ...projects.pendingProjects], categories: projects.categories,
-  clients: clients.clients, clientsLead: clients.clientsIntro.lead, stats: stats.stats,
+  projects: projects.projects, categories: projects.categories,
+  clients: clients.clients, clientsLead: clients.clientsIntro.lead,
 }
-const names = new Set(['mood-riyadh', 'cover-collage', 'mood-line', 'mood-fireworks', 'mood-city', 'mood-services'])
-for (const e of content.eventTypes) names.add(`tile-${e.id}`)      // the event-type mosaic: grey versions, toned on the page
-for (const sp of [...content.solutionSpreads, ...content.ownerSpreads]) names.add(sp.image)
-for (const p of content.projects) { if (p.image) names.add(p.image); for (const x of p.parts || []) if (x.image) names.add(x.image) }
-const photos = Object.fromEntries([...names].map(n => [n, photo(n)]))
-Object.assign(photos, { d1: photos['mood-riyadh'], d2: photos['cover-collage'], d3: photos['mood-line'], d4: photos['mood-fireworks'], d5: photos['mood-city'] })
+// Every photograph the profile shows: the fixed pages' own, and whatever the
+// content names for a kind of event, a spread, a project or one of its parts.
+const names = new Set(['cover-photo', 'mood-riyadh', 'mood-alula', 'mood-city', 'mission-arena', 'work-collage',
+  ...[1, 2, 3, 4, 5, 6].map(i => `seq-${i}`)])
+for (const e of [...content.eventTypes, content.frameworkAgreements]) for (const n of e.photos) names.add(n)
+for (const sp of [...content.solutionSpreads, ...content.ownerSpreads]) for (const n of sp.images) names.add(n)
+const shown = x => {
+  const f = x.profile || {}
+  const own = f.photos || (x.image ? [x.image] : [])
+  return [...own, ...((f.gallery || {}).photos || []), ...(f.trophy ? [f.trophy] : [])]
+}
+for (const p of content.projects) {
+  const perPart = (p.profile || {}).pages === 'parts' || ['bands', 'quad'].includes((p.profile || {}).layout)
+  if (!perPart) for (const n of shown(p)) names.add(n)
+  if (perPart) for (const x of p.parts) for (const n of shown(x)) names.add(n)
+}
+names.add('snood-h26-a')                                                // the pause page
+const files = Object.fromEntries([...names].map(n => [n, photoFile(n)]))
+const photos = Object.fromEntries(Object.entries(files).map(([n, buf]) => [n, dataUri('image/jpeg', buf)]))
+const sizes = Object.fromEntries(Object.entries(files).map(([n, buf]) => [n, jpegSize(buf)]))
+photos.pause = photos['snood-h26-a']
 
 const mime = { png: 'image/png', svg: 'image/svg+xml' }
-const logos = Object.fromEntries(content.clients.flatMap(c => [c.logo, c.logoLight]).filter(Boolean).map(f => [f,
+const logoFiles = new Set(content.clients.flatMap(c => [c.logo, c.logoLight]))
+for (const p of content.projects) for (const x of p.parts || []) for (const f of [(x.profile || {}).logo, (x.profile || {}).eventLogo]) logoFiles.add(f)
+const logos = Object.fromEntries([...logoFiles].filter(Boolean).map(f => [f,
   dataUri(mime[f.split('.').pop()], readFileSync(join(ROOT, 'assets/clients', f)))]))
 
 const assets = {
   c: content,
   photos,
+  sizes,
   logos,
   mark: dataUri('image/svg+xml', readFileSync(join(ROOT, 'assets/logo/mark.svg'))),
 }
 
 const { chromium } = await loadPlaywright()
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'] })
-const outNames = { ar: 'VARIOUS-Profile-AR-2026-v21', en: 'VARIOUS-Profile-EN-2026-v21' }
+const outNames = { ar: 'VARIOUS-Profile-AR-2026-v22', en: 'VARIOUS-Profile-EN-2026-v22' }
 
 for (const lang of ['ar', 'en']) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } })

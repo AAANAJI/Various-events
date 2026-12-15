@@ -7,7 +7,9 @@
    counterpart for (service lists, project pages, chapter dividers) are
    clones of the v7 page closest to them, filled with the deck's words.
    Nothing here carries v7 wording: all copy comes in through `A.c`, which is
-   the same content the website is built from.
+   the same content the website is built from. Photographs come in through
+   `A.photos`, with their pixel sizes in `A.sizes` so a layout can follow a
+   photograph's proportions.
 
    window.reviseV7(lang, A) → turns the open document into one edition.
    ───────────────────────────────────────────────────────────────────────── */
@@ -76,14 +78,79 @@
       }
     }
     const dropLogo = p => p.querySelectorAll(':scope > div[style*="top:54px"][style*="z-index:9"]').forEach(d => d.remove())
+    const end = EN ? 'right' : 'left'
+    const ratio = n => { const z = A.sizes[n]; if (!z) throw new Error('no photograph named ' + n); return z.w / z.h }
+    const NAVY = '#0f1b28'
+
+    /* ── Shards: the mark's own four chevrons, set large and translucent.
+       Each chevron is drawn as its two arms, a shade apart, so a piece reads
+       as a facet; a thin outline keeps its edge on any photograph. ─────── */
+    const CHEV = [
+      [[279.7, 373.8], [287.9, 387.5], [347.2, 345.9], [411.8, 378.6], [417.9, 363.8], [345.1, 317.9]],
+      [[358.6, 242.5], [293.9, 209.8], [287.8, 224.6], [360.6, 270.6], [426.0, 214.6], [417.9, 200.9]],
+      [[373.0, 302.2], [455.1, 391.6], [468.8, 383.5], [401.0, 300.2], [433.7, 235.5], [419.0, 229.4]],
+      [[239.9, 204.9], [307.7, 288.2], [275.0, 352.9], [289.8, 359.0], [335.7, 286.2], [253.6, 196.8]],
+    ]
+    const ARMS = [[[0, 1, 2, 5], [2, 3, 4, 5]], [[0, 1, 2, 3], [3, 4, 5, 0]], [[0, 1, 2, 3], [3, 4, 5, 0]], [[0, 1, 4, 5], [1, 2, 3, 4]]]
+    const MID = [[349, 355], [357, 236], [421, 310], [288, 278]]           // each chevron's own centre
+    // pieces: [chevron, x, y, scale, fill alpha, outline alpha] — x, y place the chevron's centre;
+    // `mirror` reflects the whole composition for the left-to-right edition
+    const shards = (w, h, pieces, mirror = false) => {
+      const at = (c, pt, x, y, k) => { const X = (pt[0] - MID[c][0]) * k + x; return `${(mirror ? w - X : X).toFixed(1)},${((pt[1] - MID[c][1]) * k + y).toFixed(1)}` }
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="position:absolute;left:0;top:0;pointer-events:none">${pieces.map(([c, x, y, k, fill, line]) =>
+        ARMS[c].map((arm, i) => `<polygon points="${arm.map(j => at(c, CHEV[c][j], x, y, k)).join(' ')}" fill="rgba(255,255,255,${(fill * (i ? 0.55 : 1)).toFixed(3)})"/>`).join('') +
+        (line ? `<polygon points="${CHEV[c].map(pt => at(c, pt, x, y, k)).join(' ')}" fill="none" stroke="rgba(255,255,255,${line})" stroke-width="1"/>` : '')).join('')}</svg>`
+    }
+
+    /* ── Photographs. A frame takes one photograph or several, set as a
+       mosaic whose seams are the page's own ground. A layout is a list of
+       boxes in the frame's own pixels; `flip` mirrors it so the first
+       photograph leads from the reading side. ──────────────────────────── */
+    const GAP = 6
+    const tile = (n, [x, y, w, h], pos, extra = '') => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden">
+      <img src="${A.photos[n]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${pos || '50% 50%'}">${extra}</div>`
+    const capPill = (t, side, pad) => `<div data-keep-fs="1" style="position:absolute;bottom:14px;${side}:${pad}px;display:flex;align-items:center;gap:9px;padding:6px 13px;background:rgba(15,27,40,.86);color:#ffffff;font-size:15px;font-weight:600;line-height:1.3;direction:${dir}"><span style="width:14px;height:3px;background:linear-gradient(90deg,#afda68,#457a2e)"></span>${esc(t)}</div>`
+    const flipBoxes = (boxes, W) => boxes.map(([x, y, w, h]) => [W - x - w, y, w, h])
+    const LAYOUT = {
+      one: () => [[0, 0, 660, 720]],
+      stack2: () => [[0, 0, 660, 357], [0, 363, 660, 357]],
+      bands: () => [[0, 0, 660, 236], [0, 242, 660, 236], [0, 484, 660, 236]],
+      hero2: o => { const H = o.hero || 420, [a, b] = o.split || [1, 1], w1 = Math.round(654 * a / (a + b)); return [[0, 0, 660, H], [0, H + GAP, w1, 714 - H], [w1 + GAP, H + GAP, 654 - w1, 714 - H]] },
+      hero3: o => { const H = o.hero || 430; return [[0, 0, 660, H], [0, H + GAP, 216, 714 - H], [222, H + GAP, 216, 714 - H], [444, H + GAP, 216, 714 - H]] },
+      quad: () => [[0, 0, 327, 484], [333, 0, 327, 484], [0, 490, 384, 230], [390, 490, 270, 230]],          // two tall over two wide
+      cols2: () => [[0, 0, 637, 620], [643, 0, 637, 620]],                                     // gallery pages: the full width
+      big2: () => [[0, 0, 760, 620], [766, 0, 514, 307], [766, 313, 514, 307]],
+    }
 
     /* ── Cover ─────────────────────────────────────────────────────────── */
+    const COVER_SHARDS = [
+      [3, -95, 246, 5.2, 0.14, 0.46], [0, 477, 857, 4.4, 0.12, 0.42], [1, 650, -114, 3.6, 0.10, 0.38],
+      [2, 1357, 531, 6.4, 0.07, 0.30], [3, 1048, 608, 2.6, 0.09, 0.34], [1, 1095, -29, 1.7, 0.10, 0.36],
+    ]
     {
       const box = $(P(1), ':scope > div[style*="right:72px;top:190px"]')
       const [eyebrow, title, nameEn, tagBox] = box.children
       eyebrow.classList.remove('lt'); eyebrow.textContent = EN ? 'COMPANY PROFILE — 2026' : 'الملف التعريفي — 2026'
+      title.innerHTML = EN ? 'VARIOUS<br>Exhibitions &amp; Conferences' : 'فاريوس<br>لتنظيم المعارض والمؤتمرات'
+      title.style.fontSize = '56px'
+      // A photograph of our own work, full bleed: the two visitors stand below the
+      // lockup and clear of the title, navy rises behind the title, and the
+      // identity's shards cross both. The visitors are at 63–89% of the
+      // photograph's width, so each edition places it for its own reading side.
+      const bg = $(P(1), ':scope > div[style*="position:absolute;inset:0"]')
+      const W = 1300, x = EN ? 64 : -500
+      bg.innerHTML = `<div style="position:absolute;inset:0;overflow:hidden;background:${NAVY}">
+        <img src="${A.photos['cover-photo']}" style="position:absolute;left:${x}px;top:-4px;width:${W}px;height:auto;max-width:none">
+        <div style="position:absolute;inset:0;background:${EN
+          ? `linear-gradient(90deg,${NAVY} 0%,${NAVY} 34%,rgba(15,27,40,.74) 46%,rgba(15,27,40,.16) 62%,rgba(15,27,40,.06) 100%)`
+          : `linear-gradient(90deg,rgba(15,27,40,.06) 0%,rgba(15,27,40,.16) 36%,rgba(15,27,40,.74) 52%,${NAVY} 61%)`}"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,27,40,.72) 0%,rgba(15,27,40,0) 30%)"></div>
+        ${shards(1280, 720, COVER_SHARDS, EN)}</div>`
       if (EN) {
-        box.style.direction = 'ltr'; title.innerHTML = 'VARIOUS<br>for Events Services'; eyebrow.style.direction = 'ltr'
+        box.style.direction = 'ltr'; eyebrow.style.direction = 'ltr'
+        // the page number moves to the title's side, off the photograph
+        const foot = $(P(1), ':scope > div[style*="bottom:50px"][style*="display:flex"]')
+        foot.setAttribute('style', foot.getAttribute('style').replace('right:72px', 'left:72px'))
         // Left to right: the title block on the left, the logo on the right.
         box.style.left = '72px'; box.style.right = 'auto'
         const lg = $(P(1), ':scope > div[style*="top:54px"][style*="z-index:9"]')
@@ -127,7 +194,29 @@
       big.style.fontWeight = '500'
       big.innerHTML = at > 0 ? `${nb(vt.slice(0, at))}<span style="display:block;margin-top:20px;font-weight:700;color:#457a2e">${nb(vt.slice(at + 1))}</span>` : nb(vt)
     }
-    textPage(P(8), 'رسالتنا', 'Our Mission', C.vision.missionItem.text, EN ? 36 : 42)
+    {
+      // The vision's window shows AlUla, crossed by the same shards as the cover.
+      const svg = $(P(7), ':scope > div[style*="right:-400px"] svg'), im = $(svg, 'image')
+      im.setAttribute('href', A.photos['mood-alula']); im.removeAttribute('xlink:href')
+      // the shards are drawn in the window's own pixels, then placed over the photograph inside its clip
+      const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(/\s+/).map(Number)
+      const inner = html(`<svg>${shards(1200, 1022, [[0, 560, 800, 4.0, 0.20, 0.60], [3, 250, 480, 3.4, 0.17, 0.55], [1, 640, 230, 3.0, 0.15, 0.50], [2, 800, 520, 3.2, 0.17, 0.55]])}</svg>`).firstElementChild
+      inner.removeAttribute('style')
+      for (const [k, v] of [['x', vx], ['y', vy], ['width', vw], ['height', vh]]) inner.setAttribute(k, v)
+      const clipped = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+      clipped.setAttribute('clip-path', im.getAttribute('clip-path')); clipped.appendChild(inner); svg.appendChild(clipped)
+    }
+    {
+      // The mission is set over a venue we lit, navy rising from the reading side.
+      const pg = P(8)
+      const box = textPage(pg, 'رسالتنا', 'Our Mission', C.vision.missionItem.text, EN ? 34 : 40, 640).parentElement.parentElement
+      $(pg, ':scope > div[style*="bottom:-280px;left:-220px"]').remove()
+      $(pg, ':scope > div[style*="top:-170px;right:-240px"]').after(html(`<div style="position:absolute;inset:0;overflow:hidden">
+        <img src="${A.photos['mission-arena']}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${EN ? '70% 50%' : '30% 50%'}">
+        <div style="position:absolute;inset:0;background:linear-gradient(${EN ? 90 : 270}deg,${NAVY} 0%,rgba(15,27,40,.94) 38%,rgba(15,27,40,.55) 66%,rgba(15,27,40,.20) 100%)"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,27,40,.80) 0%,rgba(15,27,40,0) 26%,rgba(15,27,40,0) 76%,rgba(15,27,40,.70) 100%)"></div></div>`))
+      box.style.top = '214px'; box.style[start] = '72px'; box.style[end] = 'auto'
+    }
 
     /* ── Values: five cards ───────────────────────────────────────────── */
     {
@@ -148,7 +237,6 @@
        (the contents grid), and then two related groups to a page beside a
        photograph cut with v7's chevron (the project pages). ───────────── */
     const svcTpl = P(10)
-    const end = EN ? 'right' : 'left'
     const svcBody = pg => $(pg, ':scope > div[style*="top:184px;right:72px;left:72px;display:flex"]')
     // One pictogram per group, drawn on a 24px grid in a single line weight.
     const GLYPH = {
@@ -188,19 +276,20 @@
       for (const f of pg.querySelectorAll(':scope > div[style*="bottom:50px"] span')) f.style.color = 'rgba(255,255,255,.55)'
     }
 
-    // Part one — the kinds of event, each on a photograph of one we delivered,
-    // toned to the navy like the cover's collage.
+    // Part one — the kinds of event, each on photographs of ones we delivered.
+    // A kind with several photographs shows them as slices of its tile.
     const partOne = (() => {
       const pg = svcTpl.cloneNode(true)
       const box = keep(svcBody(pg))
-      box.setAttribute('style', `position:absolute;top:152px;right:72px;left:72px;height:488px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:14px;direction:${dir}`)
-      const label = t => `<div style="position:absolute;${start}:22px;${end}:22px;bottom:20px;text-align:${start}">
-          <span style="display:block;width:40px;height:4px;background:linear-gradient(90deg,#afda68,#457a2e);margin-bottom:12px"></span>
-          <span style="display:block;font-size:${EN ? 21 : 24}px;font-weight:700;line-height:1.35;color:#ffffff">${esc(t)}</span></div>`
-      box.innerHTML = C.eventTypes.map((e, i) => `<div style="position:relative;overflow:hidden;background:#0f1b28;${i === 0 ? 'grid-column:span 2' : ''}">
-        <img src="${A.photos['tile-' + e.id]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,40,.40) 0%,rgba(15,27,40,.50) 45%,rgba(15,27,40,.95) 100%)"></div>${label(L(e.title))}</div>`).join('') +
-        `<div style="position:relative;overflow:hidden;background:#0f1b28"><div style="position:absolute;top:22px;${start}:22px">${glyph('framework', '#afda68', 46)}</div>${label(L(C.frameworkAgreements.title))}</div>`
+      box.setAttribute('style', `position:absolute;top:152px;right:72px;left:72px;height:488px;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:1fr 1fr;gap:12px;direction:${dir}`)
+      const span = [6, 3, 3, 3, 3, 3, 3]
+      const POS = { 'svc-festivals': '50% 30%', 'svc-meetings': '50% 40%', 'svc-framework': '50% 60%', 'svc-conferences': '50% 45%', 'svc-exhibitions-4': '40% 50%' }
+      box.innerHTML = [...C.eventTypes, C.frameworkAgreements].map((e, i) => `<div style="position:relative;overflow:hidden;background:${NAVY};grid-column:span ${span[i]}">
+        <div style="position:absolute;inset:0;display:flex;gap:3px;direction:ltr">${e.photos.map(n => `<div style="position:relative;flex:1;overflow:hidden"><img src="${A.photos[n]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${POS[n] || '50% 50%'}"></div>`).join('')}</div>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,40,.05) 0%,rgba(15,27,40,.12) 45%,rgba(15,27,40,.92) 100%)"></div>
+        <div style="position:absolute;${start}:20px;${end}:20px;bottom:18px;text-align:${start}">
+          <span style="display:block;width:40px;height:4px;background:linear-gradient(90deg,#afda68,#457a2e);margin-bottom:11px"></span>
+          <span style="display:block;font-size:${EN ? 20 : 23}px;font-weight:700;line-height:1.35;color:#ffffff">${esc(L(e.title))}</span></div></div>`).join('')
       body.appendChild(pg)
       setHeader(pg, 'خدماتنا', 'Our Services')
       return pg
@@ -217,6 +306,20 @@
     // column at the page's outer margin, so that column stops higher.
     const SPREAD = { photo: 440, gap: 48, top: 148, bottom: 672, aboveNumber: 640 }
     const spreadOf = {}                                    // group id → its page
+    // The panel beside a spread. Two photographs share it by their proportions;
+    // a single wide one is shown whole on a navy field of shards rather than
+    // cropped to the panel's height; a tall one fills it.
+    const panel = (sp, navy, side) => {
+      const W = SPREAD.photo, [a, b] = sp.images, pos = sp.pos || []
+      if (b) {
+        const ha = Math.round(Math.min(470, Math.max(250, (720 - GAP) * (1 / ratio(a)) / (1 / ratio(a) + 1 / ratio(b)))))
+        return tile(a, [0, 0, W, ha], pos[0]) + tile(b, [0, ha + GAP, W, 720 - GAP - ha], pos[1])
+      }
+      if (sp.fit === 'cover' || ratio(a) < 0.8) return tile(a, [0, 0, W, 720], pos[0])
+      const h = Math.round(Math.min(520, Math.max(400, W / ratio(a)))), y = Math.round((720 - h) / 2)
+      return `<div style="position:absolute;inset:0;background:${navy ? '#152433' : NAVY}">${shards(W, 720, [[0, 260, 150, 3.2, 0.07, 0.28], [1, 190, 590, 3.2, 0.07, 0.28], [3, 70, 84, 1.4, 0.06, 0.26], [2, 372, 664, 1.4, 0.06, 0.26]])}</div>` +
+        tile(a, [0, y, W, h], pos[0])
+    }
     const spreadPage = (sp, groups, k, count, ar, en, navy) => {
       const side = navy ? end : start, other = side === 'left' ? 'right' : 'left', solo = groups.length === 1   // the longest lists get the page to themselves, in two columns
       const K = navy
@@ -233,7 +336,7 @@
       const foot = $(pg, ':scope > div[style*="bottom:50px"][style*="display:flex"]')
       if (foot) foot.setAttribute('style', foot.getAttribute('style').replace(/(right|left):72px/, `${other}:72px`))
       pg.appendChild(html(`<div style="position:absolute;${side}:0;top:0;bottom:0;width:${SPREAD.photo}px;z-index:2">
-        <div style="position:absolute;inset:0;overflow:hidden"><img src="${A.photos[sp.image]}" style="width:100%;height:100%;object-fit:cover"></div>
+        <div style="position:absolute;inset:0;overflow:hidden;background:${K.ground}">${panel(sp, navy, side)}</div>
         <div style="position:absolute;${other}:-1px;top:0;bottom:0;width:120px;z-index:3"><svg width="120" height="720" viewBox="0 0 120 720" preserveAspectRatio="none"><polygon points="${side === 'left' ? '120,0 120,720 0,720 84,432 34,288 120,0' : '0,0 0,720 120,720 36,432 86,288 0,0'}" fill="${K.ground}"></polygon></svg></div></div>`))
       const mark = `<svg viewBox="0 0 6 10" width="6" height="10" fill="none" stroke="${K.accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="${EN ? 'M1 1l4 4-4 4' : 'M5 1L1 5l4 4'}"/></svg>`
       const box = keep(html(`<div style="position:absolute;top:${SPREAD.top}px;${side}:${SPREAD.photo + SPREAD.gap}px;${other}:72px;display:grid;grid-template-columns:${solo ? '1fr' : '1fr 1fr'};gap:0 44px;align-items:start;direction:${dir}"></div>`))
@@ -278,18 +381,6 @@
       mp.insertBefore(path, $(mp, ':scope > div[style*="top:54px"], :scope > div[style*="bottom:50px"]'))
     }
 
-    /* ── Numbers: only the figures the client has given ───────────────── */
-    {
-      const np = P(12)
-      setHeader(np, 'فاريوس بالأرقام', 'VARIOUS in Numbers')
-      const grid = $(np, 'div[style*="grid-template-columns:repeat(3,1fr)"]')
-      keep(grid)
-      grid.style.gridTemplateColumns = 'repeat(2,1fr)'; grid.style.top = '240px'
-      grid.innerHTML = C.stats.map(s => `<div style="border-top:1px solid rgba(69,122,46,.45);padding-top:16px;direction:${dir};text-align:${start}">
-        <div style="font-size:128px;font-weight:700;line-height:1.1;color:#0f1b28"><span class="lt">${s.value}${s.plus ? '+' : ''}</span></div>
-        <div style="font-size:30px;color:rgba(15,27,40,.86);margin-top:9px">${esc(L(s.label))}</div></div>`).join('')
-    }
-
     /* ── Why VARIOUS: five reasons and the award ──────────────────────── */
     {
       const wp = P(33)
@@ -318,41 +409,90 @@
     // The client's order: by the size of the project and of the client —
     // government first, then companies.
     const ORDER = ['ministry-of-culture', 'moh-nonprofit-pavilion', 'moe-education-exhibition', 'saso-boulevard-city', 'passports-founding-day',
-      'regional-hq-dialogues', 'health-endowment-fund', 'investment-forum', 'media-excellence-award', 'tahakom-ceos-meeting', 'tahakom-great-place-to-work',
-      'sab-founding-day', 'snood-hotels', 'retal-annual-ceremony', 'obeikan-health', 'btc-networks-black-hat', 'mindware-black-hat', 'sera-leap', 'trax',
+      'health-endowment-fund', 'investment-forum', 'media-excellence-award', 'tahakom-ceos-meeting', 'tahakom-great-place-to-work',
+      'sab-founding-day', 'snood-hotels', 'retal-annual-ceremony', 'obeikan-health', 'btc-networks-black-hat', 'trax',
       'nova-medical', 'sinclair', 'hayat-mall', 'othaim-mall']
     const rank = p => { const i = ORDER.indexOf(p.slug); return i < 0 ? ORDER.length : i }
     const specs = []
     for (const p of [...C.projects].sort((a, b) => rank(a) - rank(b))) {
-      const { head, rest } = splitTitle(L(p.title))
+      const { head } = splitTitle(L(p.title))
+      const f = p.profile || {}
       const tags = [...(p.types || []), ...(p.scope || [])].map(L).filter((t, i, a) => a.indexOf(t) === i)
-      const base = { slug: p.slug, cat: p.category, client: p.client, tags }
-      if (p.slug === 'ministry-of-culture') {
-        for (const part of p.parts) specs.push({ ...base, title: `${head} — ${L(part.title)}`, text: L(part.text), image: part.image, tags: (part.scope || []).map(L) })
-      } else if (p.slug === 'snood-hotels') {
-        const groups = []
-        for (const part of p.parts) { if (part.group) groups.push({ g: part.group, parts: [] }); groups[groups.length - 1].parts.push(part) }
-        groups.forEach((g, i) => specs.push({ ...base, title: head, sub: L(g.g), image: g.parts[0].image, text: i === 0 ? L(p.text) : '', parts: g.parts.map(x => ({ title: L(x.title), award: x.award ? L(x.award) : '' })) }))
+      const base = { slug: p.slug, client: p.client }
+      if (f.pages === 'parts') {
+        // each part is a project with a page of its own
+        for (const part of p.parts) {
+          const pf = part.profile || {}, group = pf.group || part.group
+          specs.push({ ...base, title: `${head} — ${L(part.title)}`, sub: group ? L(group) : '', text: L(part.text), tags: (part.scope || []).map(L),
+            photos: pf.photos || (part.image ? [part.image] : []), layout: pf.layout, opts: pf, captions: (pf.captions || []).map(c => (c ? L(c) : '')),
+            logo: pf.logo, eventLogo: pf.eventLogo, trophy: pf.trophy, award: part.award ? L(part.award) : '', awardBy: pf.awardBy ? L(pf.awardBy) : '' })
+        }
       } else {
-        specs.push({ ...base, title: L(p.title), text: L(p.text), image: p.image, award: p.award && !(p.parts || []).some(x => x.award) ? L(p.award) : '',
-          parts: (p.parts || []).map(x => ({ title: L(x.title), text: x.text ? L(x.text) : '', award: x.award ? L(x.award) : '' })) })
+        // 'bands' and 'quad' pages show a photograph for each part, named on the photograph
+        const perPart = ['bands', 'quad'].includes(f.layout)
+        const partPhotos = x => (x.profile || {}).photos || [x.image]
+        specs.push({ ...base, title: L(p.title), text: perPart ? '' : L(p.text), tags, layout: f.layout, opts: f, gallery: f.gallery,
+          photos: perPart ? p.parts.flatMap(partPhotos) : f.photos || (p.image ? [p.image] : []),
+          captions: perPart ? p.parts.flatMap(x => partPhotos(x).map((_, i) => (i ? '' : L(x.title)))) : (f.captions || []).map(c => (c ? L(c) : '')),
+          award: p.award ? L(p.award) : '', parts: (p.parts || []).map(x => ({ title: L(x.title), text: x.text ? L(x.text) : '' })) })
       }
     }
-    const fit = col => {
+    const fit = (col, max = 555) => {
       const pc = col.firstElementChild
       const base = new Map([...pc.querySelectorAll('*')].map(e => [e, parseFloat(getComputedStyle(e).fontSize)]))
       let f = 1
-      while (pc.offsetHeight > 555 && f > 0.6) { f *= 0.94; base.forEach((b, e) => { e.style.fontSize = (b * f).toFixed(1) + 'px' }) }
+      while (pc.offsetHeight > max && f > 0.6) { f *= 0.94; base.forEach((b, e) => { e.style.fontSize = (b * f).toFixed(1) + 'px' }) }
+      return f
     }
-    const projectPage = (s, k) => {
-      const dark = k % 2 === 0                       // v7's dark page has the photo on the right
-      const pg = (dark ? P(17) : P(16)).cloneNode(true)
-      const K = dark
-        ? { strong: '#ffffff', body: 'rgba(255,255,255,.88)', line: 'rgba(255,255,255,.16)', muted: 'rgba(255,255,255,.66)', pill: 'rgba(255,255,255,.28)', plate: 'rgba(255,255,255,.22)', accent: '#afda68' }
-        : { strong: '#0f1b28', body: 'rgba(15,27,40,.86)', line: 'rgba(15,27,40,.16)', muted: 'rgba(15,27,40,.60)', pill: 'rgba(15,27,40,.24)', plate: 'rgba(15,27,40,.16)', accent: '#457a2e' }
+    // The frame of a project page: 660 × 720, the chevron cutting its inner edge.
+    // Layouts are drawn with the inner edge on the left and mirrored when the
+    // photograph is on the page's left, so the widest tile always meets the cut.
+    const photoFrame = (s, dark) => {
+      const ground = dark ? NAVY : '#ffffff', outer = dark ? 'right' : 'left', o = s.opts || {}, pos = o.pos || []
+      const n = s.photos.length
+      const kind = s.layout || (n === 1 ? 'one' : n === 2 ? 'stack2' : n === 3 ? 'hero2' : 'hero3')
+      const cap = (i, box) => (s.captions && s.captions[i] ? capPill(s.captions[i], outer, outer === 'left' && box[0] < 60 ? 52 : 14) : '')
+      if (kind === 'wide') {
+        const h = Math.round(Math.max(430, 660 / ratio(s.photos[0]))), y = Math.round((720 - h) / 2)
+        return `<div style="position:absolute;inset:0;background:${dark ? '#152433' : NAVY}">${shards(660, 720, [[0, 400, 130, 4.0, 0.07, 0.28], [1, 270, 600, 4.0, 0.07, 0.28], [3, 100, 76, 1.6, 0.06, 0.26], [2, 580, 664, 1.6, 0.06, 0.26]])}</div>` +
+          tile(s.photos[0], [0, y, 660, h], pos[0])
+      }
+      if (kind === 'inset') {
+        const [w, h] = o.inset || [236, 322], x = dark ? 660 - w - 40 : 56, y = 720 - h - 44
+        return tile(s.photos[0], [0, 0, 660, 720], pos[0]) +
+          `<div style="position:absolute;left:${x - GAP}px;top:${y - GAP}px;width:${w + 2 * GAP}px;height:${h + 2 * GAP}px;background:${ground}"></div>` +
+          tile(s.photos[1], [x, y, w, h], pos[1])
+      }
+      let boxes = LAYOUT[kind](o)
+      if (!dark) boxes = flipBoxes(boxes, 660)
+      return `<div style="position:absolute;inset:0;background:${ground}"></div>` + boxes.map((b, i) => tile(s.photos[i], b, pos[i], cap(i, b))).join('')
+    }
+    // The client's logo alone — no plate, no frame; white on the dark pages — and
+    // beside it, where the content names one, the logo of the event.
+    const logoRow = (s, dark, K, z = 1) => {
+      const cl = C.clients.find(x => x.ar === s.client)
+      if (!cl) return ''
+      const px = n => Math.round(n * z)
+      const white = 'brightness(0) invert(1)'
+      let src = logoOf(cl), tone = dark ? white : cl.onDark ? 'brightness(0)' : 'none'
+      if (s.logo && A.logos[s.logo]) src = A.logos[s.logo], tone = dark ? white : 'none'
+      else if (dark && cl.logoLight && A.logos[cl.logoLight]) src = A.logos[cl.logoLight], tone = 'none'
+      const ev = s.eventLogo && A.logos[s.eventLogo]
+      const client = src
+        ? `<img src="${src}" alt="${esc(clientName(s.client))}" style="max-width:${px(ev ? 220 : 290)}px;max-height:${px(ev ? 88 : 96)}px;object-fit:contain;filter:${tone}">`
+        : `<span style="font-size:20px;font-weight:700;line-height:1.3;color:${K.strong};direction:${dir}">${esc(clientName(s.client))}</span>`
+      return `<div style="height:${px(96)}px;margin-bottom:${px(24)}px;display:flex;align-items:center;gap:22px">${client}${ev
+        ? `<span style="width:1px;height:${px(58)}px;background:${K.line}"></span><img src="${ev}" alt="" style="max-width:${px(190)}px;max-height:${px(84)}px;object-fit:contain;filter:${dark ? white : 'none'}">` : ''}</div>`
+    }
+    const tagRow = (tags, K) => (tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">${tags.map(t => `<span style="border:1px solid ${K.pill};border-radius:99px;padding:6px 16px;font-size:17px;color:${K.muted};white-space:nowrap">${esc(t)}</span>`).join('')}</div>` : '')
+    const DARK = { strong: '#ffffff', body: 'rgba(255,255,255,.88)', line: 'rgba(255,255,255,.16)', muted: 'rgba(255,255,255,.66)', pill: 'rgba(255,255,255,.28)', accent: '#afda68' }
+    const LIGHT = { strong: '#0f1b28', body: 'rgba(15,27,40,.86)', line: 'rgba(15,27,40,.16)', muted: 'rgba(15,27,40,.60)', pill: 'rgba(15,27,40,.24)', accent: '#457a2e' }
+    const projectPage = (s, dark) => {
+      const pg = (dark ? P(17) : P(16)).cloneNode(true)       // v7's dark page has the photo on the right
+      const K = dark ? DARK : LIGHT
       const frame = $(pg, ':scope > div[style*="width:660px;z-index:2"] > div[style*="overflow:hidden"]')
-      if (s.image && A.photos[s.image]) frame.querySelector('img').src = A.photos[s.image]
-      else frame.innerHTML = `<div style="position:absolute;inset:0;background:${dark ? '#132232' : '#eef1ea'};display:flex;align-items:center;justify-content:center;padding:48px">
+      frame.innerHTML = s.photos.length ? photoFrame(s, dark)
+        : `<div style="position:absolute;inset:0;background:${dark ? '#132232' : '#eef1ea'};display:flex;align-items:center;justify-content:center;padding:48px">
         <div style="width:100%;height:100%;border:3px dashed ${K.accent};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;direction:${dir}">
           <span style="font-size:30px;font-weight:700;color:${K.strong}">${EN ? 'Project photo needed here' : 'مطلوب صورة للمشروع هنا'}</span>
           <span style="font-size:20px;color:${K.muted}">${esc(s.title)}</span></div></div>`
@@ -361,30 +501,88 @@
       const col = $(pg, ':scope > div[style*="top:112px"][style*="width:540px"]')
       keep(col)
       col.setAttribute('style', `position:absolute;top:0;bottom:0;${dark ? 'left' : 'right'}:72px;width:540px;display:flex;flex-direction:column;justify-content:center;direction:${dir};text-align:${start}`)
-      const cl = C.clients.find(x => x.ar === s.client)
-      // The client's logo alone: no plate, no frame; white on the dark pages.
-      const tone = dark ? 'brightness(0) invert(1)' : cl && cl.onDark ? 'brightness(0)' : 'none'
-      const plate = s.client ? `<div style="height:96px;margin-bottom:24px;display:flex;align-items:center">${logoOf(cl)
-        ? `<img src="${dark && cl.logoLight && A.logos[cl.logoLight] ? A.logos[cl.logoLight] : logoOf(cl)}" alt="${esc(clientName(s.client))}" style="max-width:290px;max-height:96px;object-fit:contain;filter:${dark && cl.logoLight ? 'none' : tone}">`
-        : `<span style="font-size:20px;font-weight:700;line-height:1.3;color:${K.strong};direction:${dir}">${esc(clientName(s.client))}</span>`}</div>` : ''
-      const badge = t => `<span style="display:inline-block;margin-inline-start:8px;padding:1px 10px;background:#afda68;color:#0f1b28;font-size:15px;font-weight:700">★ ${esc(t)}</span>`
-      col.innerHTML = `<div class="pc">${plate}
+      const badge = t => `<span style="display:inline-block;padding:1px 10px;background:#afda68;color:#0f1b28;font-size:15px;font-weight:700">★ ${esc(t)}</span>`
+      const fill = withText => { col.innerHTML = `<div class="pc">${logoRow(s, dark, K, (s.parts || []).length > 2 ? 0.8 : 1)}
         <div style="font-size:36px;font-weight:700;line-height:1.3;color:${K.strong}">${esc(s.title)}</div>
-        ${s.sub ? `<div style="font-size:24px;font-weight:600;color:${K.accent};margin-top:6px">${esc(s.sub)}</div>` : ''}
+        ${s.sub ? `<div style="font-size:22px;font-weight:600;color:${K.accent};margin-top:6px">${esc(s.sub)}</div>` : ''}
         ${s.text ? `<div style="font-size:21px;line-height:1.7;color:${K.body};margin-top:18px">${esc(s.text)}</div>` : ''}
-        ${(s.parts || []).map(x => `<div style="margin-top:14px;border-top:1px solid ${K.line};padding-top:12px"><div style="font-size:21px;font-weight:600;color:${K.strong}">${esc(x.title)}${x.award ? badge(x.award) : ''}</div>${x.text ? `<div style="font-size:18px;line-height:1.6;color:${K.body};margin-top:4px">${esc(x.text)}</div>` : ''}</div>`).join('')}
-        ${s.award ? `<div style="margin-top:16px">${badge(s.award).replace('margin-inline-start:8px;', '')}</div>` : ''}
-        ${s.tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">${s.tags.map(t => `<span style="border:1px solid ${K.pill};border-radius:99px;padding:6px 16px;font-size:17px;color:${K.muted};white-space:nowrap">${esc(t)}</span>`).join('')}</div>` : ''}</div>`
+        ${(s.parts || []).map((x, i) => `<div style="margin-top:14px;border-top:1px solid ${K.line};padding-top:12px"><div style="display:flex;gap:12px;align-items:baseline;font-size:21px;font-weight:600;color:${K.strong}"><span style="font-size:17px;font-weight:700;color:${K.accent}">${String(i + 1).padStart(2, '0')}</span><span>${esc(x.title)}</span></div>${withText && x.text ? `<div style="font-size:18px;line-height:1.6;color:${K.body};margin-top:4px">${esc(x.text)}</div>` : ''}</div>`).join('')}
+        ${s.award ? `<div style="margin-top:16px">${badge(s.award)}</div>` : ''}
+        ${tagRow(s.tags, K)}</div>` }
+      fill(true)
       body.appendChild(pg)
-      fit(col)
+      // a page of several parts keeps their descriptions only while the type stays comfortable
+      if (fit(col) < 0.88 && (s.parts || []).some(x => x.text)) { fill(false); fit(col) }
       return pg
     }
-    // Every project in the client's copy deck, in the deck's order; a project
-    // without a photograph says so in its frame until the photograph arrives.
-    const shown = specs
-    const projectPages = shown.map(projectPage)
-    const firstOfCat = {}
-    shown.forEach((x, i) => { if (!firstOfCat[x.cat]) firstOfCat[x.cat] = projectPages[i] })
+
+    // A second page for a project with more photographs than its frame holds:
+    // the photographs alone, across the page, over a navy foot that names it.
+    const galleryPage = s => {
+      const pg = P(17).cloneNode(true)
+      $(pg, ':scope > div[style*="width:660px;z-index:2"]').remove()
+      $(pg, ':scope > div[style*="top:60px"][style*="width:540px"]').remove()
+      $(pg, ':scope > div[style*="top:112px"][style*="width:540px"]').remove()
+      const g = s.gallery, pos = g.pos || []
+      pg.appendChild(html(`<div style="position:absolute;left:0;right:0;top:0;height:620px;background:${NAVY};z-index:2">${LAYOUT[g.layout](g).map((b, i) => tile(g.photos[i], b, pos[i])).join('')}</div>`))
+      pg.appendChild(keep(html(`<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:${NAVY};z-index:2">
+        <div style="position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#afda68,#457a2e)"></div>
+        <div style="position:absolute;${EN ? 'left' : 'right'}:72px;top:0;bottom:0;display:flex;align-items:center;gap:14px;direction:${dir}">
+          <span style="font-size:21px;font-weight:700;color:#ffffff">${esc(s.title)}</span>
+          <span style="width:1px;height:22px;background:rgba(255,255,255,.22)"></span>
+          <span style="font-size:17px;color:#a9c39a">${EN ? 'Project photographs' : 'صور من المشروع'}</span></div></div>`)))
+      const foot = $(pg, ':scope > div[style*="bottom:50px"][style*="display:flex"]')
+      foot.setAttribute('style', foot.getAttribute('style').replace('left:72px', EN ? 'right:72px' : 'left:72px').replace('bottom:50px', 'bottom:50px;z-index:4'))
+      body.appendChild(pg)
+      return pg
+    }
+
+    // An award-winning project is set apart: gold where the other pages are green,
+    // its photographs framed rather than bled, and the trophy beside the citation.
+    const GOLD = { hi: '#f0d98a', mid: '#dcb95c', lo: '#b98a2f' }
+    const awardPage = s => {
+      const pg = P(17).cloneNode(true)
+      $(pg, ':scope > div[style*="width:660px;z-index:2"]').remove()
+      $(pg, ':scope > div[style*="top:60px"][style*="width:540px"]').remove()
+      const K = { ...DARK, accent: GOLD.mid, pill: 'rgba(220,185,92,.45)' }
+      const X = 664, W = 560, T = 62, H = 596, hero = 336                 // the framed photographs, on the right
+      const boxes = [[0, 0, W, hero], [0, hero + 10, (W - 10) / 2, H - hero - 10], [(W + 10) / 2, hero + 10, (W - 10) / 2, H - hero - 10]]
+      const pos = (s.opts || {}).pos || []
+      pg.appendChild(html(`<div style="position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,${GOLD.lo},${GOLD.hi} 50%,${GOLD.lo});z-index:3"></div>`))
+      pg.appendChild(html(`<div style="position:absolute;right:-220px;top:-240px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(240,217,138,.13),rgba(240,217,138,0));z-index:1"></div>`))
+      pg.appendChild(html(`<div style="position:absolute;left:${X}px;top:${T}px;width:${W}px;height:${H}px;z-index:2">
+        <div style="position:absolute;inset:-11px;border:1px solid rgba(220,185,92,.55)"></div>
+        ${boxes.map((b, i) => tile(s.photos[i], b, pos[i], s.captions[i] ? capPill(s.captions[i], 'right', 12) : '')).join('')}</div>`))
+      const col = $(pg, ':scope > div[style*="top:112px"][style*="width:540px"]')
+      keep(col)
+      col.setAttribute('style', `position:absolute;top:0;bottom:0;left:72px;width:530px;z-index:2;display:flex;flex-direction:column;justify-content:center;direction:${dir};text-align:${start}`)
+      col.innerHTML = `<div class="pc">${logoRow(s, true, K, 0.76)}
+        <div style="display:inline-flex;align-items:center;gap:9px;padding:4px 14px;background:linear-gradient(90deg,${GOLD.hi},${GOLD.mid});color:${NAVY};font-size:15px;font-weight:700"><span>★</span><span>${EN ? 'Award-winning project' : 'مشروع حائز على جائزة'}</span></div>
+        <div style="font-size:31px;font-weight:700;line-height:1.3;color:#ffffff;margin-top:12px">${esc(s.title)}</div>
+        <div style="font-size:19px;line-height:1.65;color:${K.body};margin-top:10px">${esc(s.text)}</div>
+        <div style="display:flex;align-items:center;gap:20px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(220,185,92,.40)">
+          <div data-trophy="1" style="flex:none;width:132px;height:158px;background:#ffffff;box-shadow:0 0 0 2px ${GOLD.mid};padding:8px;box-sizing:border-box"><img src="${A.photos[s.trophy]}" alt="" style="width:100%;height:100%;object-fit:contain"></div>
+          <div style="min-width:0">
+            <div style="font-size:15px;font-weight:700;color:${GOLD.mid}">${EN ? 'THE AWARD' : 'الجائزة'}</div>
+            <div style="font-size:24px;font-weight:700;line-height:1.35;color:${GOLD.hi};margin-top:4px">${esc(s.award)}</div>
+            <div style="font-size:17px;line-height:1.5;color:rgba(255,255,255,.78);margin-top:6px">${esc(s.awardBy)}</div></div></div>
+        ${tagRow(s.tags, K).replace('margin-top:20px', 'margin-top:14px')}</div>`
+      body.appendChild(pg)
+      fit(col, 575)
+      return pg
+    }
+
+    // Every project in the client's order. Light and navy pages alternate among
+    // the ordinary pages; a gallery follows its project, and award pages keep
+    // their own ground.
+    const projectPages = []
+    let turn = 0, half = 1
+    for (const s of specs) {
+      if (s.slug === 'sab-founding-day') half = projectPages.length        // the pause sits between government and companies
+      if (s.trophy) { projectPages.push(awardPage(s)); continue }
+      projectPages.push(projectPage(s, turn++ % 2 === 0))
+      if (s.gallery) projectPages.push(galleryPage(s))
+    }
 
     /* ── Clients: the approved list ───────────────────────────────────── */
     {
@@ -396,9 +594,9 @@
       for (const c of C.clients) {
         const cell = proto.cloneNode(true)
         const lg = logoOf(c)
-        cell.style.height = '92px'
+        cell.style.height = '98px'
         cell.innerHTML = lg
-          ? `<div style="width:150px;height:56px;display:flex;align-items:center;justify-content:center"><img src="${lg}" alt="${esc(L(c))}" style="max-width:100%;max-height:100%;object-fit:contain;filter:${c.onDark ? 'brightness(0)' : 'none'}"></div>`
+          ? `<div style="width:150px;height:66px;display:flex;align-items:center;justify-content:center"><img src="${lg}" alt="${esc(L(c))}" style="max-width:100%;max-height:100%;object-fit:contain;filter:${c.onDark ? 'brightness(0)' : 'none'}"></div>`
           : `<span style="font-size:16px;font-weight:600;line-height:1.4;color:rgba(15,27,40,.78);direction:${dir};text-align:center">${esc(L(c))}</span>`
         grid.appendChild(cell)
       }
@@ -430,7 +628,8 @@
       const link = (href, t) => `<a class="lt" href="${href}" style="color:inherit;text-decoration:none">${t}</a>`
       const values = [
         link(C.contactLinks.whatsapp, C.contact.phone), link('mailto:' + C.contact.email, C.contact.email), link(C.contact.websiteHref, C.contact.website), esc(L(C.contact.address)),
-        `<span style="display:grid;grid-template-columns:repeat(2,max-content);gap:10px 30px;direction:ltr;width:max-content;${EN ? '' : 'margin-left:auto'}">${C.contact.social.map(x => `<a href="${x.href}" style="display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><svg viewBox="0 0 24 24" width="30" height="30" fill="#afda68" style="flex:none"><path d="${ICONS[x.id]}"/></svg><span class="lt" style="font-size:17px">${x.handle}</span></a>`).join('')}</span>`,
+        // one handle on every network: the handle once, then each network's mark, linked
+        `<span style="display:inline-flex;align-items:center;gap:16px;direction:ltr;vertical-align:middle"><span class="lt" style="font-size:19px;font-weight:600">${esc(C.contact.socialHandle)}</span><span style="width:1px;height:24px;background:rgba(255,255,255,.24)"></span>${C.contact.social.map(x => `<a href="${x.href}" title="${x.label}" style="display:inline-flex"><svg viewBox="0 0 24 24" width="28" height="28" fill="#afda68" style="flex:none"><path d="${ICONS[x.id]}"/></svg></a>`).join('')}</span>`,
       ]
       rows.slice(0, 5).forEach((r, i) => {
         r.children[0].textContent = labels[i]; r.children[0].style.width = '175px'
@@ -451,13 +650,22 @@
 
     /* ── Chapter dividers, cloned from v7's PAUSE page on navy ────────── */
     const pause = P(22)
-    const makeDivider = (ar, en, ar2, en2, img, links) => {
+    // `art` is either a photograph for v7's star window or a panel of our own,
+    // set against the page's right edge and cut with the chevron.
+    const cutPanel = (width, inner) => `<div style="position:absolute;right:0;top:0;bottom:0;width:${width}px;z-index:2">
+      <div style="position:absolute;inset:0;overflow:hidden;background:${NAVY}">${inner}</div>
+      <div style="position:absolute;left:-1px;top:0;bottom:0;width:120px;z-index:3"><svg width="120" height="720" viewBox="0 0 120 720" preserveAspectRatio="none"><polygon points="0,0 0,720 120,720 36,432 86,288 0,0" fill="${NAVY}"></polygon></svg></div></div>`
+    const makeDivider = (ar, en, ar2, en2, art, links) => {
       const d = pause.cloneNode(true)
       d.classList.remove('light'); d.setAttribute('style', 'background:#0f1b28')
       const wm = $(d, ':scope > div[style*="top:-170px;right:-240px"]')
       wm.setAttribute('style', wm.getAttribute('style').replace(/color:#[0-9a-f]+/, 'color:#ffffff').replace(/opacity:0\.0\d+/, 'opacity:0.035'))
-      const svgImg = $(d, 'svg image'), clip = $(d, 'clipPath'), id = 'dv' + Math.random().toString(36).slice(2, 8)
-      svgImg.setAttribute('href', img); clip.id = id; svgImg.setAttribute('clip-path', `url(#${id})`)
+      const win = $(d, ':scope > div[style*="right:-400px"]')
+      if (art.panel) win.replaceWith(html(art.panel))
+      else {
+        const svgImg = $(d, 'svg image'), clip = $(d, 'clipPath'), id = 'dv' + Math.random().toString(36).slice(2, 8)
+        svgImg.setAttribute('href', art.photo); clip.id = id; svgImg.setAttribute('clip-path', `url(#${id})`)
+      }
       setHeader(d, ar, en)
       headOf(d).style.color = '#ffffff'
       const big = bigOf(d)
@@ -472,18 +680,29 @@
       d._links = links; d._list = list
       return d
     }
+    // Services open on one stand followed from drawing to trophy: six frames in order.
+    const SEQ = [['المخطط', 'Blueprint'], ['التصميم', 'Design'], ['التنفيذ', 'Build'], ['الجناح مكتملًا', 'The finished stand'], ['التكريم', 'Recognition'], ['الجائزة', 'The award']]
+    const SEQ_POS = ['50% 42%', '50% 50%', '50% 40%', '50% 38%', '50% 26%', '50% 46%']
+    const sequence = cutPanel(560, SEQ.map(([ar, en], i) => tile('seq-' + (i + 1), [0, i * 121, 560, 115], SEQ_POS[i],
+      `<div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,27,40,.86) 0%,rgba(15,27,40,.30) 34%,rgba(15,27,40,0) 58%)"></div>
+       <div data-keep-fs="1" style="position:absolute;right:20px;bottom:12px;display:flex;align-items:baseline;gap:10px;direction:${dir}">
+         <span style="font-size:19px;font-weight:700;color:#afda68;direction:ltr">${String(i + 1).padStart(2, '0')}</span>
+         <span style="font-size:18px;font-weight:600;color:#ffffff">${esc(EN ? en : ar)}</span></div>`)).join(''))
+    // Our work opens on the stands themselves: the client's collage of their models.
+    const collage = cutPanel(640, `<img src="${A.photos['work-collage']}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`)
     const D = {
-      about: makeDivider('من نحن', 'Who We Are', 'فريق واحد، وقصة تُروى.', 'One team, and a story to tell.', A.photos['mood-riyadh'],
-        [['من نحن', 'Who We Are', P(5)], ['الرؤية والرسالة', 'Vision & Mission', P(7)], ['قيمنا', 'Our Values', P(9)]]),
-      services: makeDivider('خدماتنا وحلولنا', 'Services & Solutions', 'من الفكرة الأولى إلى لحظة التسليم.', 'From the first idea to the final handover.', A.photos['mood-services'],
-        [['خدماتنا', 'Our Services', partOne], ['حلولنا', 'Our Solutions', overview], ['خدمات أصحاب المعارض', 'For Exhibition Owners', ownerPages[0]], ['منهجية عملنا', 'How We Work', P(11)], ['فاريوس بالأرقام', 'VARIOUS in Numbers', P(12)]]),
-      work: makeDivider('أعمالنا', 'Featured Work', 'مشاريع تتحدّث عن نفسها.', 'Work that speaks for itself.', A.photos['saudi-cup'],
+      about: makeDivider('من نحن', 'Who We Are', 'فريق واحد، وقصة تُروى.', 'One team, and a story to tell.', { photo: A.photos['mood-riyadh'] },
+        [['من نحن', 'Who We Are', P(5)], ['الرؤية والرسالة والقيم', 'Vision, Mission & Values', P(7)]]),
+      services: makeDivider('خدماتنا وحلولنا', 'Services & Solutions', 'من الفكرة الأولى إلى لحظة التسليم.', 'From the first idea to the final handover.', { panel: sequence },
+        [['خدماتنا', 'Our Services', partOne], ['حلولنا', 'Our Solutions', overview], ['خدمات أصحاب المعارض', 'For Exhibition Owners', ownerPages[0]], ['منهجية عملنا', 'How We Work', P(11)]]),
+      work: makeDivider('أعمالنا', 'Featured Work', 'مشاريع تتحدّث عن نفسها.', 'Work that speaks for itself.', { panel: collage },
         [['أعمالنا', 'Featured Work', P(14)]]),
-      clients: makeDivider('عملاؤنا', 'Our Clients', 'ثقةٌ نعتزّ بها، مشروعًا بعد مشروع.', 'Trust we are proud of, one project at a time.', A.photos['mood-city'],
+      clients: makeDivider('عملاؤنا', 'Our Clients', 'ثقةٌ نعتزّ بها، مشروعًا بعد مشروع.', 'Trust we are proud of, one project at a time.', { photo: A.photos['mood-city'] },
         [['عملاؤنا', 'Our Clients', P(32)], ['لماذا فاريوس', 'Why VARIOUS', P(33)]]),
     }
     // The clients statement sits on the divider itself rather than on a page of its own.
-    D.clients._list.before(html(`<div data-keep-fs="1" style="margin-top:18px;font-size:22px;line-height:1.6;color:rgba(255,255,255,.86);direction:${dir};text-align:${start}">${esc(L(C.clientsLead))}</div>`))
+    D.clients._list.before(html(`<div data-keep-fs="1" style="margin-top:${EN ? 12 : 18}px;font-size:${EN ? 18.5 : 22}px;line-height:${EN ? 1.5 : 1.6};color:rgba(255,255,255,.86);direction:${dir};text-align:${start}">${esc(L(C.clientsLead))}</div>`))
+    if (EN) D.clients._list.style.marginTop = '22px'
 
     /* ── v7 pages kept from the previous round, each in one language ──── */
     const oneLang = (pg, ar, en) => {
@@ -499,16 +718,22 @@
       }
     }
     $(P(14), ':scope > div[style*="top:500px;right:72px;width:760px"]')?.remove()
-    oneLang(P(13), 'القطاعات التي نخدمها', 'Sectors We Serve')
     oneLang(P(14), 'أعمالنا', 'Featured Work')
+    {
+      let lead = $(P(14), ':scope > div[style*="top:170px;right:72px"]')
+      while (lead.firstElementChild) lead = lead.firstElementChild
+      lead.textContent = L(C.workLead)
+      keep(lead); lead.style.fontSize = (EN ? 33 : 37) + 'px'; lead.style.lineHeight = '1.6'
+      lead.parentElement.style.maxWidth = '760px'
+      if (EN) { lead.style.direction = 'ltr'; lead.style.textAlign = 'left' }
+    }
     oneLang(P(22), 'وقفة', 'Pause')
-    oneLang(P(31), 'عملاؤنا', 'Our Clients')
+    $(P(22), 'svg image').setAttribute('href', A.photos['pause'])
 
     /* ── Assemble ──────────────────────────────────────────────────────── */
-    const half = Math.max(1, shown.findIndex(x => x.slug === 'sab-founding-day'))   // the pause sits between government and companies
     const order = [P(1), P(2),
       D.about, P(5), P(7), P(8), P(9),
-      D.services, partOne, overview, ...solutionPages, ...ownerPages, P(11), P(12),
+      D.services, partOne, overview, ...solutionPages, ...ownerPages, P(11),
       D.work, P(14), ...projectPages.slice(0, half), P(22), ...projectPages.slice(half),
       D.clients, P(32), P(33),
       closing]
@@ -545,18 +770,18 @@
       const grid = $(P(2), 'div[style*="grid-template-columns:repeat(4,1fr)"]')
       const cellStyle = grid.firstElementChild.getAttribute('style')
       const entries = [
-        ['من نحن', 'Who We Are', P(5)], ['الرؤية والرسالة', 'Vision & Mission', P(7)], ['قيمنا', 'Our Values', P(9)],
-        ['خدماتنا وحلولنا', 'Services & Solutions', partOne], ['منهجية عملنا', 'How We Work', P(11)], ['فاريوس بالأرقام', 'VARIOUS in Numbers', P(12)],
+        ['من نحن', 'Who We Are', P(5)], ['الرؤية والرسالة والقيم', 'Vision, Mission & Values', P(7)],
+        ['خدماتنا وحلولنا', 'Services & Solutions', partOne], ['منهجية عملنا', 'How We Work', P(11)],
         ['أعمالنا', 'Featured Work', P(14)], ['عملاؤنا', 'Our Clients', P(32)],
         ['لماذا فاريوس', 'Why VARIOUS', P(33)], ['التواصل', 'Contact', closing],
       ]
       setHeader(P(2), 'المحتويات', 'Index')
       grid.style.direction = dir
+      grid.style.gridTemplateRows = 'repeat(2,1fr)'          // eight entries: two rows of four
       grid.innerHTML = entries.map(([ar, en, t], i) => `<a href="#${t.id}" style="${cellStyle};color:inherit;text-decoration:none;direction:${dir};text-align:${start}">
         <div style="font-size:30px;font-weight:700;color:#afda68">${String(i + 1).padStart(2, '0')}</div>
         <div style="margin-top:auto"><div style="font-size:19.5px;font-weight:600;line-height:1.4;color:#ffffff">${esc(EN ? en : ar)}</div></div>
-        <div style="font-size:12px;color:#a9c39a;margin-top:10px">${EN ? 'p. ' : 'صـ '}${pageNo(t)}</div></a>`).join('') +
-        Array.from({ length: 12 - entries.length }, () => `<div style="${cellStyle}"></div>`).join('')
+        <div style="font-size:12px;color:#a9c39a;margin-top:10px">${EN ? 'p. ' : 'صـ '}${pageNo(t)}</div></a>`).join('')
     }
 
     // The map of solutions: v7's contents cell, with the group's pictogram where the number was.
