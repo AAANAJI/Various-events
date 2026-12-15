@@ -217,10 +217,10 @@ export const why = {
   ],
   // The independent recognitions on record: both for Snood Hotels stands.
   award: {
-    label: { ar: 'جائزتان لأجنحتنا في 2026', en: 'Two awards for our stands in 2026' },
+    label: { ar: 'جائزة أفضل جناح', en: 'Best Booth' },
     text: {
-      ar: 'أفضل جناح في منتدى العمرة والزيارة، والتميز الشامل في مؤتمر ومعرض الحج — عن جناحَي فنادق سنود، تصميمًا وتنفيذًا.',
-      en: 'Best Booth at the Umrah & Ziyarah Forum, and Overall Excellence at the Hajj Conference & Exhibition — both for Snood Hotels stands designed and built by VARIOUS.',
+      ar: 'منتدى العمرة والزيارة 2026، ومعرض الحج 2026 — عن جناحَي فنادق سنود، تصميمًا وتنفيذًا.',
+      en: 'Umrah & Ziyarah Forum 2026, and the Hajj Exhibition 2026 — for the Snood Hotels stands, designed and built by VARIOUS.',
     },
   },
 }

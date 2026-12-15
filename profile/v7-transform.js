@@ -132,20 +132,22 @@
       const [eyebrow, title, nameEn, tagBox] = box.children
       eyebrow.classList.remove('lt'); eyebrow.textContent = EN ? 'COMPANY PROFILE — 2026' : 'الملف التعريفي — 2026'
       title.innerHTML = EN ? 'VARIOUS<br>Exhibitions &amp; Conferences' : 'فاريوس<br>لتنظيم المعارض والمؤتمرات'
-      title.style.fontSize = '56px'
-      // A photograph of our own work, full bleed: the two visitors stand below the
-      // lockup and clear of the title, navy rises behind the title, and the
-      // identity's shards cross both. The visitors are at 63–89% of the
-      // photograph's width, so each edition places it for its own reading side.
+      title.style.fontSize = (EN ? 56 : 60) + 'px'
+      // The client's proposed cover: the photograph nearly whole — the heritage
+      // wall on the left, the two visitors on the right — with navy rising from
+      // the title's side and the identity's shards across it. As in the
+      // proposal, the small line above the title sits clear of the visitors.
       const bg = $(P(1), ':scope > div[style*="position:absolute;inset:0"]')
-      const W = 1300, x = EN ? 64 : -500
       bg.innerHTML = `<div style="position:absolute;inset:0;overflow:hidden;background:${NAVY}">
-        <img src="${A.photos['cover-photo']}" style="position:absolute;left:${x}px;top:-4px;width:${W}px;height:auto;max-width:none">
+        <img src="${A.photos['cover-photo']}" style="position:absolute;left:-65px;top:${EN ? -38 : -72}px;width:1364px;height:auto;max-width:none">
         <div style="position:absolute;inset:0;background:${EN
-          ? `linear-gradient(90deg,${NAVY} 0%,${NAVY} 34%,rgba(15,27,40,.74) 46%,rgba(15,27,40,.16) 62%,rgba(15,27,40,.06) 100%)`
-          : `linear-gradient(90deg,rgba(15,27,40,.06) 0%,rgba(15,27,40,.16) 36%,rgba(15,27,40,.74) 52%,${NAVY} 61%)`}"></div>
-        <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,27,40,.72) 0%,rgba(15,27,40,0) 30%)"></div>
+          ? `linear-gradient(90deg,rgba(15,27,40,.92) 0%,rgba(15,27,40,.84) 24%,rgba(15,27,40,.52) 44%,rgba(15,27,40,.14) 62%,rgba(15,27,40,.10) 100%)`
+          : `linear-gradient(90deg,rgba(15,27,40,.08) 0%,rgba(15,27,40,.12) 40%,rgba(15,27,40,.42) 60%,rgba(15,27,40,.66) 82%,rgba(15,27,40,.86) 100%)`}"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,27,40,.74) 0%,rgba(15,27,40,0) 32%)"></div>
+        ${EN ? '' : `<div style="position:absolute;inset:0;background:radial-gradient(ellipse 600px 240px at 890px 345px,rgba(15,27,40,.56) 0%,rgba(15,27,40,.40) 45%,rgba(15,27,40,0) 100%)"></div>`}
         ${shards(1280, 720, COVER_SHARDS, EN)}</div>`
+      box.style.top = '226px'
+      eyebrow.style.position = 'absolute'; eyebrow.style.top = '-150px'; eyebrow.style[start] = '0'; eyebrow.style.whiteSpace = 'nowrap'
       if (EN) {
         box.style.direction = 'ltr'; eyebrow.style.direction = 'ltr'
         // the page number moves to the title's side, off the photograph
@@ -195,16 +197,9 @@
       big.innerHTML = at > 0 ? `${nb(vt.slice(0, at))}<span style="display:block;margin-top:20px;font-weight:700;color:#457a2e">${nb(vt.slice(at + 1))}</span>` : nb(vt)
     }
     {
-      // The vision's window shows AlUla, crossed by the same shards as the cover.
-      const svg = $(P(7), ':scope > div[style*="right:-400px"] svg'), im = $(svg, 'image')
-      im.setAttribute('href', A.photos['mood-alula']); im.removeAttribute('xlink:href')
-      // the shards are drawn in the window's own pixels, then placed over the photograph inside its clip
-      const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(/\s+/).map(Number)
-      const inner = html(`<svg>${shards(1200, 1022, [[0, 560, 800, 4.0, 0.20, 0.60], [3, 250, 480, 3.4, 0.17, 0.55], [1, 640, 230, 3.0, 0.15, 0.50], [2, 800, 520, 3.2, 0.17, 0.55]])}</svg>`).firstElementChild
-      inner.removeAttribute('style')
-      for (const [k, v] of [['x', vx], ['y', vy], ['width', vw], ['height', vh]]) inner.setAttribute(k, v)
-      const clipped = document.createElementNS('http://www.w3.org/2000/svg', 'g')
-      clipped.setAttribute('clip-path', im.getAttribute('clip-path')); clipped.appendChild(inner); svg.appendChild(clipped)
+      // The vision's window shows the photograph the client attached for this page.
+      const im = $(P(7), ':scope > div[style*="right:-400px"] svg image')
+      im.setAttribute('href', A.photos['vision-client']); im.removeAttribute('xlink:href')
     }
     {
       // The mission is set over a venue we lit, navy rising from the reading side.
@@ -425,16 +420,16 @@
           const pf = part.profile || {}, group = pf.group || part.group
           specs.push({ ...base, title: `${head} — ${L(part.title)}`, sub: group ? L(group) : '', text: L(part.text), tags: (part.scope || []).map(L),
             photos: pf.photos || (part.image ? [part.image] : []), layout: pf.layout, opts: pf, captions: (pf.captions || []).map(c => (c ? L(c) : '')),
-            logo: pf.logo, eventLogo: pf.eventLogo, trophy: pf.trophy, award: part.award ? L(part.award) : '', awardBy: pf.awardBy ? L(pf.awardBy) : '' })
+            logo: pf.logo, eventLogo: pf.eventLogo, trophy: pf.trophy, video: pf.video, award: part.award ? L(part.award) : '', awardBy: pf.awardBy ? L(pf.awardBy) : '' })
         }
       } else {
         // 'bands' and 'quad' pages show a photograph for each part, named on the photograph
         const perPart = ['bands', 'quad'].includes(f.layout)
         const partPhotos = x => (x.profile || {}).photos || [x.image]
-        specs.push({ ...base, title: L(p.title), text: perPart ? '' : L(p.text), tags, layout: f.layout, opts: f, gallery: f.gallery,
+        specs.push({ ...base, title: L(p.title), text: L(p.text), tags, layout: f.layout, opts: f, gallery: f.gallery,
           photos: perPart ? p.parts.flatMap(partPhotos) : f.photos || (p.image ? [p.image] : []),
           captions: perPart ? p.parts.flatMap(x => partPhotos(x).map((_, i) => (i ? '' : L(x.title)))) : (f.captions || []).map(c => (c ? L(c) : '')),
-          award: p.award ? L(p.award) : '', parts: (p.parts || []).map(x => ({ title: L(x.title), text: x.text ? L(x.text) : '' })) })
+          award: p.award ? L(p.award) : '', parts: (p.parts || []).map(x => ({ title: L(x.title), text: !perPart && x.text ? L(x.text) : '' })) })
       }
     }
     const fit = (col, max = 555) => {
@@ -485,6 +480,7 @@
         ? `<span style="width:1px;height:${px(58)}px;background:${K.line}"></span><img src="${ev}" alt="" style="max-width:${px(190)}px;max-height:${px(84)}px;object-fit:contain;filter:${dark ? white : 'none'}">` : ''}</div>`
     }
     const tagRow = (tags, K) => (tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">${tags.map(t => `<span style="border:1px solid ${K.pill};border-radius:99px;padding:6px 16px;font-size:17px;color:${K.muted};white-space:nowrap">${esc(t)}</span>`).join('')}</div>` : '')
+    const filmLink = (s, K, top = 18) => (s.video ? `<div style="margin-top:${top}px"><a href="${s.video}" style="display:inline-flex;align-items:center;gap:9px;padding:6px 16px;border:1px solid ${K.accent};color:${K.accent};font-size:17px;font-weight:600;text-decoration:none;direction:${dir}"><svg viewBox="0 0 24 24" width="17" height="17" fill="${K.accent}" style="flex:none"><path d="M8 5v14l11-7z"/></svg><span>${EN ? 'Project film' : 'فيديو المشروع'}</span></a></div>` : '')
     const DARK = { strong: '#ffffff', body: 'rgba(255,255,255,.88)', line: 'rgba(255,255,255,.16)', muted: 'rgba(255,255,255,.66)', pill: 'rgba(255,255,255,.28)', accent: '#afda68' }
     const LIGHT = { strong: '#0f1b28', body: 'rgba(15,27,40,.86)', line: 'rgba(15,27,40,.16)', muted: 'rgba(15,27,40,.60)', pill: 'rgba(15,27,40,.24)', accent: '#457a2e' }
     const projectPage = (s, dark) => {
@@ -508,7 +504,7 @@
         ${s.text ? `<div style="font-size:21px;line-height:1.7;color:${K.body};margin-top:18px">${esc(s.text)}</div>` : ''}
         ${(s.parts || []).map((x, i) => `<div style="margin-top:14px;border-top:1px solid ${K.line};padding-top:12px"><div style="display:flex;gap:12px;align-items:baseline;font-size:21px;font-weight:600;color:${K.strong}"><span style="font-size:17px;font-weight:700;color:${K.accent}">${String(i + 1).padStart(2, '0')}</span><span>${esc(x.title)}</span></div>${withText && x.text ? `<div style="font-size:18px;line-height:1.6;color:${K.body};margin-top:4px">${esc(x.text)}</div>` : ''}</div>`).join('')}
         ${s.award ? `<div style="margin-top:16px">${badge(s.award)}</div>` : ''}
-        ${tagRow(s.tags, K)}</div>` }
+        ${tagRow(s.tags, K)}${filmLink(s, K)}</div>` }
       fill(true)
       body.appendChild(pg)
       // a page of several parts keeps their descriptions only while the type stays comfortable
@@ -566,7 +562,7 @@
             <div style="font-size:15px;font-weight:700;color:${GOLD.mid}">${EN ? 'THE AWARD' : 'الجائزة'}</div>
             <div style="font-size:24px;font-weight:700;line-height:1.35;color:${GOLD.hi};margin-top:4px">${esc(s.award)}</div>
             <div style="font-size:17px;line-height:1.5;color:rgba(255,255,255,.78);margin-top:6px">${esc(s.awardBy)}</div></div></div>
-        ${tagRow(s.tags, K).replace('margin-top:20px', 'margin-top:14px')}</div>`
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px">${tagRow(s.tags, K).replace('margin-top:20px', 'margin-top:0')}${filmLink(s, K, 0)}</div></div>`
       body.appendChild(pg)
       fit(col, 575)
       return pg
@@ -591,7 +587,7 @@
       const grid = $(cp, 'div[style*="grid-template-columns:repeat(5,1fr)"]')
       const proto = grid.firstElementChild
       grid.innerHTML = ''
-      for (const c of C.clients) {
+      for (const c of C.clients.filter(logoOf)) {
         const cell = proto.cloneNode(true)
         const lg = logoOf(c)
         cell.style.height = '98px'
@@ -680,14 +676,10 @@
       d._links = links; d._list = list
       return d
     }
-    // Services open on one stand followed from drawing to trophy: six frames in order.
-    const SEQ = [['المخطط', 'Blueprint'], ['التصميم', 'Design'], ['التنفيذ', 'Build'], ['الجناح مكتملًا', 'The finished stand'], ['التكريم', 'Recognition'], ['الجائزة', 'The award']]
+    // Services open on one stand followed from drawing to trophy: the client's six
+    // frames, stacked in order as in the client's own example.
     const SEQ_POS = ['50% 42%', '50% 50%', '50% 40%', '50% 38%', '50% 26%', '50% 46%']
-    const sequence = cutPanel(560, SEQ.map(([ar, en], i) => tile('seq-' + (i + 1), [0, i * 121, 560, 115], SEQ_POS[i],
-      `<div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,27,40,.86) 0%,rgba(15,27,40,.30) 34%,rgba(15,27,40,0) 58%)"></div>
-       <div data-keep-fs="1" style="position:absolute;right:20px;bottom:12px;display:flex;align-items:baseline;gap:10px;direction:${dir}">
-         <span style="font-size:19px;font-weight:700;color:#afda68;direction:ltr">${String(i + 1).padStart(2, '0')}</span>
-         <span style="font-size:18px;font-weight:600;color:#ffffff">${esc(EN ? en : ar)}</span></div>`)).join(''))
+    const sequence = cutPanel(560, SEQ_POS.map((pos, i) => tile('seq-' + (i + 1), [0, i * 120 + (i ? 1 : 0), 560, i ? 119 : 120], pos)).join(''))
     // Our work opens on the stands themselves: the client's collage of their models.
     const collage = cutPanel(640, `<img src="${A.photos['work-collage']}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`)
     const D = {
@@ -728,7 +720,6 @@
       if (EN) { lead.style.direction = 'ltr'; lead.style.textAlign = 'left' }
     }
     oneLang(P(22), 'وقفة', 'Pause')
-    $(P(22), 'svg image').setAttribute('href', A.photos['pause'])
 
     /* ── Assemble ──────────────────────────────────────────────────────── */
     const order = [P(1), P(2),

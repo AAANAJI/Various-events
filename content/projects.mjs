@@ -20,8 +20,8 @@
 // `profile` is read by the printed profile only: the photographs a page shows
 // and how they are arranged (profile/v7-transform.js names the layouts), an
 // extra page of photographs (`gallery`), and — on a part that has its own page —
-// the logo of that edition, the event's logo and the trophy. The website keeps
-// using `image`.
+// the logo of that edition, the event's logo, the trophy, and the project's
+// film on the client's YouTube channel (`video`). The website keeps using `image`.
 //
 // `client` is the roster name in content/clients.mjs, so the clients page can
 // link each name to its work. It is null where the copy deck does not name a
@@ -75,8 +75,8 @@ export const projects = [
       en: "Health Endowment Fund — Three Projects",
     },
     text: {
-      ar: "ثلاثة مشاريع مع صندوق الوقف الصحي: جناح تفاعلي في معرض الصحة العالمي 2024 يبرز الابتكار في القطاع الصحي، وجناح في برج الساعة بمكة المكرمة، وجناح اليوم العالمي للسكري بالرياض. صمّمنا الأجنحة الثلاثة ونفّذناها.",
-      en: "Three projects with the Health Endowment Fund: an interactive stand at the Global Health Exhibition 2024 spotlighting innovation in the health sector, a stand at the Clock Tower in Makkah, and a World Diabetes Day stand in Riyadh. We designed and delivered all three.",
+      ar: "ثلاثة مشاريع مع صندوق الوقف الصحي: جناح تفاعلي في معرض الصحة العالمي 2024 يبرز الابتكار في القطاع الصحي، وجناح في برج الساعة بمكة المكرمة، واليوم العالمي للسكري بالرياض. صمّمنا الثلاثة ونفّذناها.",
+      en: "Three projects with the Health Endowment Fund: an interactive stand at the Global Health Exhibition 2024 spotlighting innovation in the health sector, a stand at the Clock Tower in Makkah, and World Diabetes Day in Riyadh. We designed and delivered all three.",
     },
     types: [{ ar: "جناح معرض", en: "Exhibition stand" }, { ar: "جناح", en: "Stand" }],
     scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "ضيافة", en: "Hospitality" }, { ar: "هدايا", en: "Gifts" }, { ar: "تغطية إعلامية", en: "Media coverage" }],
@@ -102,10 +102,6 @@ export const projects = [
       {
         title: { ar: "اليوم العالمي للسكري — الرياض", en: "World Diabetes Day — Riyadh" },
         image: 'hef-diabetes',
-        text: {
-          ar: "جناح توعوي في أحد المجمعات التجارية بمناسبة اليوم العالمي للسكري.",
-          en: "An awareness stand in a shopping mall for World Diabetes Day.",
-        },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
       },
     ],
@@ -117,12 +113,12 @@ export const projects = [
     category: 'exhibitions',
     client: "العبيكان",
     title: {
-      ar: "العبيكان — معرض الصحة العالمي 2025",
-      en: "Obeikan — Global Health Exhibition 2025",
+      ar: "العبيكان الصحية — معرض الصحة العالمي 2025",
+      en: "Obeikan Health — Global Health Exhibition 2025",
     },
     text: {
-      ar: "نفّذنا جناح شركة العبيكان في معرض الصحة العالمي 2025 بتصميم عصري أنيق ومخطط عملي. جاء هذا الجناح ليبرز ابتكار العبيكان في حلول وتغليف المنتجات الصحية.",
-      en: "We delivered Obeikan's stand at the Global Health Exhibition 2025 with an elegant, contemporary design and a practical layout. The stand showcased Obeikan's innovation in healthcare product solutions and packaging.",
+      ar: "نفّذنا جناح شركة العبيكان في معرض الصحة العالمي 2025 بتصميم عصري أنيق ومخطط عملي، جاء هذا الجناح ليبرز ابتكار العبيكان في حلول وتغليف المنتجات الصحية.",
+      en: "We delivered Obeikan's stand at the Global Health Exhibition 2025 with an elegant, contemporary design and a practical layout; the stand came to showcase Obeikan's innovation in healthcare product solutions and packaging.",
     },
     types: [{ ar: "جناح معرض", en: "Exhibition stand" }],
     scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "تغطية إعلامية", en: "Media coverage" }],
@@ -269,7 +265,7 @@ export const projects = [
           en: "Snood's stand at the Hajj Conference & Exhibition 2025 under its new identity, with a launch held as part of the participation. We designed and delivered it.",
         },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "تدشين", en: "Launch" }],
-        profile: { photos: ['snood-h25-a', 'snood-h25-b', 'snood-h25-c', 'snood-h25-d'], layout: 'hero3', eventLogo: 'event-hajj.png' },
+        profile: { photos: ['snood-h25-a', 'snood-h25-b', 'snood-h25-c', 'snood-h25-d'], layout: 'hero3', eventLogo: 'event-hajj.png', video: 'https://www.youtube.com/watch?v=K19nMESOCxA' },
       },
       {
         title: { ar: "منتدى العمرة والزيارة 2026", en: "Umrah & Ziyarah Forum 2026" },
@@ -284,6 +280,7 @@ export const projects = [
           photos: ['snood-u26-a', 'seq-5', 'snood-u26-b'], captions: [null, { ar: 'لحظة استلام الجائزة', en: 'Receiving the award' }, null],
           group: { ar: "الهوية الجديدة", en: "New identity" }, eventLogo: 'event-umrah.png', trophy: 'award-umrah-2026',
           awardBy: { ar: "منتدى العمرة والزيارة 2026", en: "Umrah & Ziyarah Forum 2026" },
+          video: 'https://www.youtube.com/watch?v=HFB9PIyguSQ',
         },
       },
       {
@@ -356,45 +353,33 @@ export const projects = [
     slug: 'hayat-mall',
     image: 'hayat-mall',
     profile: { layout: 'quad' },
-    category: 'ceremonies',
+    category: 'exhibitions',
     client: "حياة مول",
     title: {
       ar: "حياة مول — ثلاثة مشاريع",
       en: "Hayat Mall — Three Projects",
     },
     text: {
-      ar: "ثلاث فعاليات موسمية مع إدارة حياة مول بالرياض: شهر رمضان، وعيد الفطر، ويوم الأم العالمي. نفّذنا الثلاث.",
-      en: "Three seasonal events with Hayat Mall management in Riyadh: Ramadan, Eid al-Fitr, and Mother's Day. We delivered all three.",
+      ar: "ثلاثة مشاريع مع إدارة حياة مول بالرياض: فعالية شهر رمضان، وفعالية عيد الفطر، وفعالية يوم الأم العالمي. نفّذنا الثلاثة.",
+      en: "Three projects with Hayat Mall management in Riyadh: the Ramadan event, the Eid al-Fitr event, and the Mother's Day event. We delivered all three.",
     },
-    types: [{ ar: "فعالية موسمية", en: "Seasonal event" }],
+    types: [{ ar: "جناح", en: "Stand" }],
     scope: [{ ar: "تنفيذ", en: "Delivery" }],
     parts: [
       {
         title: { ar: "فعالية شهر رمضان", en: "Ramadan Event" },
         image: 'hayat-ramadan-2',
-        text: {
-          ar: "مجسّمات وإضاءات رمضانية في ساحات المول.",
-          en: "Ramadan feature structures and lighting in the mall's courts.",
-        },
         scope: [{ ar: "تنفيذ", en: "Delivery" }],
         profile: { photos: ['hayat-ramadan-1', 'hayat-ramadan-2'] },
       },
       {
         title: { ar: "فعالية عيد الفطر", en: "Eid al-Fitr Event" },
         image: 'hayat-eid',
-        text: {
-          ar: "منصة عروض وفعاليات العيد.",
-          en: "A stage for the Eid shows and activities.",
-        },
         scope: [{ ar: "تنفيذ", en: "Delivery" }],
       },
       {
         title: { ar: "فعالية يوم الأم العالمي", en: "Mother's Day Event" },
         image: 'hayat-mothers',
-        text: {
-          ar: "ركن احتفالي بيوم الأم العالمي.",
-          en: "A celebratory corner for Mother's Day.",
-        },
         scope: [{ ar: "تنفيذ", en: "Delivery" }],
       },
     ],
@@ -427,11 +412,11 @@ export const projects = [
       en: "International Investment Forum",
     },
     text: {
-      ar: "تنفيذ وتجهيز وإدارة الملتقى الدولي للاستثمار، بدءًا من تصميم وتنفيذ الأجنحة والبوثات التعريفية للجهات المشاركة، وتجهيز المساحات وفق الهوية البصرية للملتقى، لضمان تقديم تجربة متكاملة واحترافية للمشاركين والزوار.",
-      en: "Delivery, fit-out and management of the International Investment Forum — from designing and building the stands and information booths of the participating entities to preparing the spaces in line with the forum's visual identity — to give participants and visitors an integrated, professional experience.",
+      ar: "تنفيذ وتجهيز وإدارة الملتقى الدولي للاستثمار، بدءاً من تصميم وتنفيذ الأجنحة والبوثات التعريفية للجهات المشاركة، وتجهيز المساحات وفق الهوية البصرية للملتقى. لضمان تقديم تجربة متكاملة واحترافية للمشاركين والزوار.",
+      en: "Delivery, fit-out and management of the International Investment Forum, from designing and building the stands and information booths of the participating entities to preparing the spaces in line with the forum's visual identity. To ensure an integrated, professional experience for participants and visitors.",
     },
-    types: [{ ar: "ملتقى", en: "Forum" }],
-    scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }, { ar: "تجهيز", en: "Fit-out" }, { ar: "إدارة", en: "Management" }],
+    types: [{ ar: "مؤتمر", en: "Conference" }],
+    scope: [{ ar: "تنفيذ", en: "Delivery" }],
   },
   {
     slug: 'sinclair',
@@ -540,15 +525,15 @@ export const projects = [
     category: 'ceremonies',
     client: "العثيم مول",
     title: {
-      ar: "العثيم مول — احتفالية عيد الفطر",
-      en: "Al Othaim Mall — Eid al-Fitr Celebration",
+      ar: "العثيم مول",
+      en: "Al Othaim Mall",
     },
     text: {
-      ar: "احتفالية عيد الفطر المبارك في 10 مولات للعثيم مول في أنحاء المملكة. صمّمنا الاحتفالية وجهّزناها، ووفّرنا المنظمين والهدايا والفرق الاستعراضية.",
-      en: "Eid al-Fitr celebrations in 10 Al Othaim Mall locations across the Kingdom. We designed and set up the celebrations, and provided the organizers, gifts and performance troupes.",
+      ar: "احتفالية عيد الفطر المبارك في 10 مولات في أنحاء المملكة للعثيم مول.",
+      en: "The Eid al-Fitr celebration in 10 malls across the Kingdom for Al Othaim Mall.",
     },
-    types: [{ ar: "فعالية", en: "Event" }],
-    scope: [{ ar: "تصميم", en: "Design" }, { ar: "تجهيز", en: "Fit-out" }, { ar: "منظمون", en: "Organizers" }, { ar: "هدايا", en: "Gifts" }, { ar: "فرق استعراضية", en: "Performance troupes" }],
+    types: [],
+    scope: [{ ar: "تصميم", en: "Design" }, { ar: "تجهيز", en: "Fit-out" }, { ar: "فعالية", en: "Event" }, { ar: "منظمين", en: "Organizers" }, { ar: "هدايا", en: "Gifts" }, { ar: "فرق استعراضية", en: "Performance troupes" }],
   },
 ]
 

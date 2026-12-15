@@ -75,7 +75,7 @@ const content = {
 }
 // Every photograph the profile shows: the fixed pages' own, and whatever the
 // content names for a kind of event, a spread, a project or one of its parts.
-const names = new Set(['cover-photo', 'mood-riyadh', 'mood-alula', 'mood-city', 'mission-arena', 'work-collage',
+const names = new Set(['cover-photo', 'mood-riyadh', 'vision-client', 'mood-city', 'mission-arena', 'work-collage',
   ...[1, 2, 3, 4, 5, 6].map(i => `seq-${i}`)])
 for (const e of [...content.eventTypes, content.frameworkAgreements]) for (const n of e.photos) names.add(n)
 for (const sp of [...content.solutionSpreads, ...content.ownerSpreads]) for (const n of sp.images) names.add(n)
@@ -89,11 +89,9 @@ for (const p of content.projects) {
   if (!perPart) for (const n of shown(p)) names.add(n)
   if (perPart) for (const x of p.parts) for (const n of shown(x)) names.add(n)
 }
-names.add('snood-h26-a')                                                // the pause page
 const files = Object.fromEntries([...names].map(n => [n, photoFile(n)]))
 const photos = Object.fromEntries(Object.entries(files).map(([n, buf]) => [n, dataUri('image/jpeg', buf)]))
 const sizes = Object.fromEntries(Object.entries(files).map(([n, buf]) => [n, jpegSize(buf)]))
-photos.pause = photos['snood-h26-a']
 
 const mime = { png: 'image/png', svg: 'image/svg+xml' }
 const logoFiles = new Set(content.clients.flatMap(c => [c.logo, c.logoLight]))
@@ -111,7 +109,7 @@ const assets = {
 
 const { chromium } = await loadPlaywright()
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'] })
-const outNames = { ar: 'VARIOUS-Profile-AR-2026-v22', en: 'VARIOUS-Profile-EN-2026-v22' }
+const outNames = { ar: 'VARIOUS-Profile-AR-2026-v23', en: 'VARIOUS-Profile-EN-2026-v23' }
 
 for (const lang of ['ar', 'en']) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } })

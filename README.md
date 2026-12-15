@@ -174,8 +174,13 @@ a part can name the logo of its edition, the event's logo and a `trophy`: a
 part with a trophy gets the award page — gold where the others are green,
 its photographs framed, the trophy beside the citation.
 
-The cover and the vision page carry the identity's shards: the mark's four
-chevrons, set large and translucent (`shards()` in `v7-transform.js`).
+The cover follows the client's own proposal — their photograph nearly whole,
+the title over it — and carries the identity's shards: the mark's four
+chevrons, set large and translucent (`shards()` in `v7-transform.js`). The
+vision page shows the photograph the client attached for it.
+
+The client's review is applied as written: where a note gives wording, tags or
+a photograph, the content carries it word for word and nothing is added to it.
 
 Needs Playwright with Chromium (resolved from `node_modules` or the global
 install); the website itself still needs nothing. `dist-profile/` is
@@ -201,12 +206,15 @@ taken at VARIOUS projects; the client is to confirm the right to use them.
 
 **Client logos** — 23 of the 24 clients have a logo (`assets/clients/`;
 official sites, public logo libraries, or the client's own files, mapped by
-`logo:` in `content/clients.mjs`). L'Oasis Chocolate stays as a name: the
-client did not recognise the mark we had found. The previous Snood logo is a
-500px file from the company's public profile; a vector is requested.
+`logo:` in `content/clients.mjs`). L'Oasis Chocolate has none: the client did
+not recognise the mark we had found, so the profile's logo grid leaves it out
+and the website lists the name. The previous Snood logo is a 500px file from
+the company's public profile.
 
-**Links the client asked for** — a technologies catalogue, the studio, and a
-film for each Snood project: no URLs have been supplied yet.
+**Links the client asked for** — the Snood pages link the two project films
+that are on the client's YouTube channel (Hajj 2025, Umrah & Ziyarah 2026);
+there is none yet for Hajj 2026. No address has been supplied for a
+technologies catalogue or the studio, so the technology page has no link.
 
 **Social URLs** — the copy deck gives handles only. Instagram and X are
 unambiguous; LinkedIn is linked as a company page and YouTube as an
