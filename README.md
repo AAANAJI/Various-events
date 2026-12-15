@@ -12,8 +12,12 @@ Intended home: **https://staging.shfrah.com/various/**
 
 **Live** at https://staging.shfrah.com/various/ (English at `/various/en/`).
 
-Every push to this branch redeploys it. The one-time setup below is done —
-it is kept as the record of how, and for the next project on this host.
+Since 2026-12-12 the staging host is the owner's home server (minisrv), behind
+the Cloudflare tunnel `minisrv-sites`; GitHub cannot reach it, so a push no
+longer redeploys the site. Every push still builds and link-checks it, and the
+site is published from the owner's Mac mini, where the deploy scripts for
+minisrv live (`~/servers/minisrv-sites`). The setup below describes the old
+Vultr host and is kept as the record of how that worked.
 
 ---
 

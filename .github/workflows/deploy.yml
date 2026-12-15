@@ -1,5 +1,11 @@
 name: Deploy to staging
 
+# Since 2026-12-12 staging.shfrah.com no longer runs on the Vultr server. It is served from the
+# owner's home server (minisrv) behind the Cloudflare tunnel "minisrv-sites", and GitHub cannot
+# reach that server, so the SSH steps below are switched off: they would only time out against
+# the old address. The build and the link check still run on every push. The site is published
+# from the owner's Mac mini, where the deploy scripts for minisrv live (~/servers/minisrv-sites).
+
 on:
   push:
     # This repository was created empty, so GitHub made the staging branch the
@@ -47,6 +53,7 @@ jobs:
       # deploy failure — a PEM pasted without its trailing newline, giving
       # "Load key: error in libcrypto" — impossible.
       - name: Set up SSH
+        if: ${{ false }}  # switched off 2026-12-12, see the note at the top
         run: |
           set -eu
           install -d -m 700 ~/.ssh
@@ -84,6 +91,7 @@ jobs:
       # A missing directory needs one `install -d -o deploy -g deploy` from root
       # (§2); this step says so plainly instead of failing with a bare rsync error.
       - name: Probe the target directory
+        if: ${{ false }}  # switched off 2026-12-12, see the note at the top
         run: |
           set -eu
           SSH="ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
@@ -98,6 +106,7 @@ jobs:
       # --delete is safe here: this directory belongs to this site alone and
       # nothing is nested inside it (§9).
       - name: Deploy
+        if: ${{ false }}  # switched off 2026-12-12, see the note at the top
         run: |
           set -eu
           rsync -az --delete \
@@ -106,6 +115,7 @@ jobs:
             "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/var/www/staging/various/"
 
       - name: Summary
+        if: ${{ false }}  # switched off 2026-12-12, see the note at the top
         run: |
           echo "### Deployed" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
