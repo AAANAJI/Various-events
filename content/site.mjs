@@ -130,6 +130,7 @@ export const ui = {
   inThisPage:    { ar: 'في هذه الصفحة',           en: 'On this page' },
   projectPhotoSoon: { ar: 'صور المشروع قريبًا',   en: 'Project photography to follow' },
   partsLabel:    { ar: 'المشاريع',                en: 'The projects' },
+  projectPhotos: { ar: 'صور من المشروع',          en: 'Project photographs' },
   types:         { ar: 'نوع العمل',               en: 'Type of work' },
   backToTop:     { ar: 'إلى أعلى الصفحة',         en: 'Back to top' },
 }

@@ -1,7 +1,7 @@
 // One function per route. Each is handed its own `route` and `lang`, so every
 // link and asset reference it emits is relative to where the page will live.
 
-import { esc, t, linkTo, img, rootFrom } from './lib.mjs'
+import { esc, t, linkTo, img, rootFrom, aspectOf } from './lib.mjs'
 import { ui, brand, contact } from '../content/site.mjs'
 import * as C from './components.mjs'
 import { home as homeCopy, about, vision, values, method, why, pauses } from '../content/pages.mjs'
@@ -210,10 +210,10 @@ export function aboutValues(route, lang, sectionItem) {
   return {
     title: `${t(values.eyebrow, lang)} — ${t(brand.shortName, lang)}`,
     description: t(values.lead, lang),
-    heroImage: 'kleija',
+    heroImage: 'moh-a',
     body: `
-  ${pageHeader(route, lang, values.eyebrow, values.lead, 'kleija',
-    lang === 'ar' ? 'جناح من تصميم فاريوس وتنفيذها في مهرجان الكليجا' : 'A stand designed and built by VARIOUS at the Kleija Festival')}
+  ${pageHeader(route, lang, values.eyebrow, values.lead, 'moh-a',
+    lang === 'ar' ? 'جناح القطاع الصحي غير الربحي لوزارة الصحة، من تصميم فاريوس وتنفيذها' : "The Ministry of Health's non-profit healthcare pavilion, designed and built by VARIOUS")}
   ${C.sectionNav(route, lang, sectionItem)}
 
   <section class="section">
@@ -237,10 +237,10 @@ export function servicesIndex(route, lang, sectionItem) {
   return {
     title: `${t(servicesIntro.eyebrow, lang)} — ${t(brand.shortName, lang)}`,
     description: t(servicesIntro.lead, lang),
-    heroImage: 'cover-collage',
+    heroImage: 'snood-h26-b',
     body: `
-  ${pageHeader(route, lang, servicesIntro.eyebrow, servicesIntro.lead, 'cover-collage',
-    lang === 'ar' ? 'مجموعة من أعمال فاريوس' : 'A collage of VARIOUS projects')}
+  ${pageHeader(route, lang, servicesIntro.eyebrow, servicesIntro.lead, 'snood-h26-b',
+    lang === 'ar' ? 'جناح فنادق سنود في مؤتمر ومعرض الحج 2026، من تصميم فاريوس وتنفيذها' : "Snood Hotels' stand at the Hajj Conference & Exhibition 2026, designed and built by VARIOUS")}
   ${C.sectionNav(route, lang, sectionItem)}
 
   <section class="section">
@@ -322,15 +322,15 @@ function catalogue(route, lang, sectionItem, { intro, groups, image, alt }) {
 
 export function solutionsPage(route, lang, sectionItem) {
   return catalogue(route, lang, sectionItem, {
-    intro: solutionsIntro, groups: solutions, image: 'investment-forum',
+    intro: solutionsIntro, groups: solutions, image: 'invest-a',
     alt: lang === 'ar' ? 'أعمال تجهيز نفّذتها فاريوس ضمن الملتقى الدولي للاستثمار' : 'Build works by VARIOUS at the International Investment Forum',
   })
 }
 
 export function ownersPage(route, lang, sectionItem) {
   return catalogue(route, lang, sectionItem, {
-    intro: ownersIntro, groups: ownerServices, image: 'nova-medical',
-    alt: lang === 'ar' ? 'جناح نفّذته فاريوس في أحد المعارض' : 'An exhibition stand built by VARIOUS',
+    intro: ownersIntro, groups: ownerServices, image: 'own-identity',
+    alt: lang === 'ar' ? 'صالة معرض أثناء تجهيزها' : 'An exhibition hall during build-up',
   })
 }
 
@@ -391,6 +391,45 @@ export function work(route, lang, sectionItem) {
   }
 }
 
+/**
+ * The client's photographs of a project, or of one part of it, the leading one
+ * first. They are listed once, under `profile` — the printed profile lays the
+ * same photographs out — and a few of those are `-ext` files, extended to fill
+ * the profile's frames: the website shows the photograph as it was taken.
+ */
+function photosOf(x) {
+  const f = x.profile || {}
+  const all = [...(f.photos || []), ...((f.gallery || {}).photos || [])].map(n => n.replace(/-ext$/, ''))
+  return [...new Set(x.image ? [x.image, ...all] : all)]
+}
+
+/**
+ * Photographs as a justified block: the photographs in a row share one height
+ * and together fill the row, so none is cropped. Every way of breaking the run
+ * into rows is tried; the one whose block comes nearest `aim` (its height as a
+ * share of its width) wins, and a portrait is never left alone in a row.
+ */
+function shotRows(names, aim) {
+  const r = names.map(aspectOf), n = names.length
+  let best = null
+  for (let mask = 0; mask < 1 << (n - 1); mask++) {
+    const rows = [[0]]
+    for (let i = 1; i < n; i++) (mask >> (i - 1)) & 1 ? rows.push([i]) : rows[rows.length - 1].push(i)
+    const across = row => row.reduce((s, i) => s + r[i], 0)
+    const height = rows.reduce((h, row) => h + 1 / across(row), 0)
+    const lonePortrait = n > 1 && rows.some(row => row.length === 1 && r[row[0]] < 0.9)
+    const cost = Math.abs(height - aim) + (lonePortrait ? 10 : 0) + rows.length * 0.001
+    if (!best || cost < best.cost) best = { cost, rows: rows.map(row => row.map(i => ({ name: names[i], r: r[i], share: r[i] / across(row) }))) }
+  }
+  return best.rows
+}
+function shots(route, lang, names, alt, aim, sizesFor, className = '') {
+  return `<div class="shots${className ? ' ' + className : ''}">${shotRows(names, aim).map(row => `
+          <div class="shots__row${row.length === 1 ? ' shots__row--solo' : ''}">${row.map(x =>
+            `<figure style="--r:${x.r.toFixed(4)}">${img(route, lang, x.name, { alt, sizes: sizesFor(x.share, row.length) })}</figure>`).join('')}</div>`).join('')}
+        </div>`
+}
+
 export function project(route, lang, p, prev, next) {
   const { head, rest } = C.splitTitle(t(p.title, lang))
   const cat = categories.find(c => c.id === p.category)
@@ -402,9 +441,13 @@ export function project(route, lang, p, prev, next) {
   const alt = t(p.title, lang)
   const sizes = '(min-width: 68rem) 56vw, 92vw'
 
-  const parts = (p.parts || []).map((part, i) => `<li class="part${part.image ? ' part--media' : ''}">
-          ${part.image ? `<div class="part__media">${img(route, lang, part.image, {
-            alt: t(part.title, lang), sizes: '(min-width: 62rem) 40vw, 92vw' })}</div>` : ''}
+  const parts = (p.parts || []).map(part => {
+    const ph = photosOf(part), partAlt = t(part.title, lang)
+    const media = ph.length > 1
+      ? `<div class="part__shots">${shots(route, lang, ph, partAlt, 0.75, s => `(min-width: 62rem) ${Math.round(s * 44)}vw, ${Math.round(s * 92)}vw`)}</div>`
+      : ph.length ? `<div class="part__media">${img(route, lang, ph[0], { alt: partAlt, sizes: '(min-width: 62rem) 40vw, 92vw' })}</div>` : ''
+    return `<li class="part${ph.length ? ' part--media' : ''}">
+          ${media}
           <div class="part__body tb">
             ${part.group ? `<p class="part__group">${esc(t(part.group, lang))}</p>` : ''}
             <h3 class="part__title">${esc(t(part.title, lang))}</h3>
@@ -412,7 +455,10 @@ export function project(route, lang, p, prev, next) {
             ${part.text ? `<p class="part__text">${esc(t(part.text, lang))}</p>` : ''}
             ${part.scope?.length ? `<ul class="card__tags">${part.scope.map(tg => `<li class="tag">${esc(t(tg, lang))}</li>`).join('')}</ul>` : ''}
           </div>
-        </li>`).join('\n        ')
+        </li>`
+  }).join('\n        ')
+  // a project told in one piece shows the rest of its photographs after the text
+  const more = (p.parts || []).length ? [] : photosOf(p).slice(1)
 
   return {
     title: `${t(p.title, lang)} — ${t(brand.shortName, lang)}`,
@@ -446,6 +492,16 @@ export function project(route, lang, p, prev, next) {
       <div class="prose prose--lead" data-animate><p>${esc(t(p.text, lang))}</p></div>
     </div>
   </section>
+
+  ${more.length ? `<section class="section section--tight">
+    <div class="container">
+      ${C.eyebrow(ui.projectPhotos, lang)}
+      <div data-animate>
+        ${shots(route, lang, more, alt, more.length > 1 ? 0.55 : 0.75,
+          (s, n) => (n > 1 ? `(min-width: 40rem) ${Math.round(s * 92)}vw, 92vw` : '(min-width: 40rem) 60vw, 92vw'), 'shots--stack')}
+      </div>
+    </div>
+  </section>` : ''}
 
   ${parts ? `<section class="section section--tight">
     <div class="container">

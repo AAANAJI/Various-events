@@ -290,6 +290,22 @@
 .part__title { font-size: var(--fs-h3); font-weight: 600; color: var(--text-strong); }
 .part__text { color: var(--text-body); margin-block-start: var(--sp-3); max-inline-size: 52ch; }
 
+/* A project's photographs as a justified block: the photographs in a row share
+   one height and together fill the row, so none is cropped. `--r` is a
+   photograph's width over its height. */
+.shots { display: grid; gap: var(--sp-3); }
+.shots__row { display: flex; gap: var(--sp-3); }
+.shots__row > figure { flex: var(--r) 1 0; min-inline-size: 0; margin: 0; overflow: hidden; background: var(--surface); }
+.shots__row img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--r); object-fit: cover; }
+/* one photograph alone is held to a comfortable height rather than the full measure */
+.shots__row--solo > figure { flex: 0 1 calc(var(--r) * 30rem); }
+/* on a phone the photographs after the text go one to a row */
+@media (max-width: 39.99rem) {
+  .shots--stack .shots__row { display: grid; }
+  .shots--stack .shots__row--solo > figure { flex: none; }
+}
+@media (min-width: 62rem) { .part--media:nth-child(even) .part__shots { order: 2; } }
+
 .meta { display: flex; flex-wrap: wrap; gap: var(--sp-5) var(--sp-7); }
 .meta > li {
   flex: 1 1 14rem;

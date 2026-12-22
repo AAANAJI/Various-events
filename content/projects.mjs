@@ -49,7 +49,7 @@ export const categories = [
 export const projects = [
   {
     slug: 'moh-nonprofit-pavilion',
-    image: 'moh-nonprofit',
+    image: 'moh-a',
     profile: { photos: ['moh-a-ext'] },
     category: 'exhibitions',
     client: "وزارة الصحة",
@@ -66,7 +66,7 @@ export const projects = [
   },
   {
     slug: 'health-endowment-fund',
-    image: 'health-endowment',
+    image: 'hef-ghe',
     profile: { layout: 'bands' },
     category: 'exhibitions',
     client: "صندوق الوقف الصحي",
@@ -108,7 +108,7 @@ export const projects = [
   },
   {
     slug: 'obeikan-health',
-    image: 'obeikan',
+    image: 'obeikan-b',
     profile: { photos: ['obeikan-b-ext'] },
     category: 'exhibitions',
     client: "العبيكان",
@@ -142,7 +142,7 @@ export const projects = [
   },
   {
     slug: 'ministry-of-culture',
-    image: 'saudi-cup',
+    image: 'saudi-cup-b',
     profile: { pages: 'parts' },
     category: 'exhibitions',
     client: "وزارة الثقافة",
@@ -160,7 +160,7 @@ export const projects = [
     parts: [
       {
         title: { ar: "كأس السعودية", en: "The Saudi Cup" },
-        image: 'saudi-cup',
+        image: 'saudi-cup-b',
         profile: { photos: ['saudi-cup-b', 'saudi-cup-a'], layout: 'pair', split: 0.54, pos: ['6% 50%', '70% 50%'] },
         text: {
           ar: "كأس السعودية أحد أبرز الأحداث الرياضية في المملكة، وأغلى سباقات الخيل في العالم. نفّذنا لوزارة الثقافة تجهيزات الحدث، من البوابات والممرات إلى المجسّمات واللوحات، بتفاصيل تعكس الهوية الثقافية السعودية.",
@@ -170,7 +170,7 @@ export const projects = [
       },
       {
         title: { ar: "معرض الكتاب", en: "The Book Fair" },
-        image: 'book-fair',
+        image: 'book-fair-a',
         profile: { photos: ['book-fair-a', 'book-fair-b', 'book-fair-c'], layout: 'hero2', split: [1.5, 1] },
         text: {
           ar: "جناح الوزارة في معرض الكتاب: مساحات تحتفي بالمحتوى وتُيسّر حركة الزوار. صمّمناه ونفّذناه، ووفّرنا الهدايا والمضيفين.",
@@ -180,7 +180,7 @@ export const projects = [
       },
       {
         title: { ar: "مهرجان الكليجا", en: "Kleija Festival" },
-        image: 'kleija',
+        image: 'kleija-b',
         profile: { photos: ['kleija-b-ext'] },
         text: {
           ar: "مهرجان بهوية مكانية تحتفي بالموروث وتجربة عائلية تنتقل بين الأجنحة والمسرح ومناطق التفاعل. صمّمناه ونفّذناه، ووفّرنا الهدايا والمضيفين.",
@@ -190,7 +190,7 @@ export const projects = [
       },
       {
         title: { ar: "يوم خصوصية البيانات", en: "Data Privacy Day" },
-        image: 'data-privacy',
+        image: 'data-privacy-a',
         profile: { photos: ['data-privacy-a', 'data-privacy-b'], layout: 'corner', inset: [350, 470] },
         text: {
           ar: "فعالية توعوية بمناطق تفاعلية قرّبت موضوعًا تقنيًا من جمهور واسع. صمّمناها ونفّذناها.",
@@ -202,7 +202,7 @@ export const projects = [
   },
   {
     slug: 'saso-boulevard-city',
-    image: 'saso',
+    image: 'saso-a',
     profile: { photos: ['saso-a', 'saso-b'], layout: 'corner', inset: [320, 420] },
     category: 'exhibitions',
     client: "الهيئة السعودية للمواصفات والمقاييس والجودة",
@@ -220,7 +220,7 @@ export const projects = [
   },
   {
     slug: 'snood-hotels',
-    image: 'snood-new',
+    image: 'snood-u26-a',
     profile: { pages: 'parts' },
     category: 'exhibitions',
     client: "فنادق سنود",
@@ -320,7 +320,7 @@ export const projects = [
   },
   {
     slug: 'nova-medical',
-    image: 'nova-medical',
+    image: 'nova-a',
     profile: { photos: ['nova-a', 'nova-b'], layout: 'stack2' },
     category: 'exhibitions',
     client: "نوفا الطبية",
@@ -353,7 +353,7 @@ export const projects = [
   },
   {
     slug: 'hayat-mall',
-    image: 'hayat-mall',
+    image: 'hayat-ramadan-1',
     profile: { layout: 'quad' },
     category: 'exhibitions',
     client: "حياة مول",
@@ -370,7 +370,7 @@ export const projects = [
     parts: [
       {
         title: { ar: "فعالية شهر رمضان", en: "Ramadan Event" },
-        image: 'hayat-ramadan-2',
+        image: 'hayat-ramadan-1',
         scope: [{ ar: "تنفيذ", en: "Delivery" }],
         profile: { photos: ['hayat-ramadan-1', 'hayat-ramadan-2'] },
       },
@@ -388,7 +388,7 @@ export const projects = [
   },
   {
     slug: 'tahakom-ceos-meeting',
-    image: 'tahakom',
+    image: 'tahakom-a',
     profile: { photos: ['tahakom-a', 'tahakom-b'], layout: 'stack2', gallery: { photos: ['tahakom-c-ext', 'tahakom-d-ext'], layout: 'cols2' } },
     category: 'conferences',
     client: "شركة تحكم التقنية",
@@ -405,7 +405,7 @@ export const projects = [
   },
   {
     slug: 'investment-forum',
-    image: 'investment-forum',
+    image: 'invest-a',
     profile: { photos: ['invest-a', 'invest-b', 'invest-c'], layout: 'hero2' },
     category: 'conferences',
     client: null,
@@ -439,7 +439,7 @@ export const projects = [
   },
   {
     slug: 'passports-founding-day',
-    image: 'passports-founding-day',
+    image: 'passports-a',
     profile: { photos: ['passports-a', 'passports-b'], layout: 'stack2', gallery: { photos: ['passports-c', 'passports-d', 'passports-e'], layout: 'big2' } },
     category: 'ceremonies',
     client: "المديرية العامة للجوازات",
@@ -456,7 +456,7 @@ export const projects = [
   },
   {
     slug: 'tahakom-great-place-to-work',
-    image: 'tahakom-gptw',
+    image: 'gptw-b',
     profile: { photos: ['gptw-b', 'gptw-c', 'gptw-a'], layout: 'hero2', hero: 420, feather: 80, pos: ['50% 30%', '50% 50%', '50% 70%'] },
     category: 'ceremonies',
     client: "شركة تحكم التقنية",
@@ -489,7 +489,7 @@ export const projects = [
   },
   {
     slug: 'retal-annual-ceremony',
-    image: 'retal',
+    image: 'retal-a',
     profile: { photos: ['retal-a', 'retal-b'], layout: 'stack2' },
     category: 'ceremonies',
     client: "رتال العقارية",
@@ -507,7 +507,7 @@ export const projects = [
   },
   {
     slug: 'sab-founding-day',
-    image: 'sab-founding-day',
+    image: 'sab-a',
     profile: { photos: ['sab-a', 'sab-d'], layout: 'corner', inset: [330, 330], gallery: { photos: ['sab-b', 'sab-c'], layout: 'cols2' } },
     category: 'ceremonies',
     client: "البنك الأول",

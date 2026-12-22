@@ -97,6 +97,13 @@ export function widthsFor(name) {
   return imgWidths.get(name) ?? []
 }
 
+/** A photograph's width over its height. */
+export function aspectOf(name) {
+  const r = imgRatio.get(name)
+  if (!r) throw new Error(`No image named "${name}"`)
+  return 1 / r
+}
+
 /**
  * A responsive <img>. `sizes` is the CSS sizes attribute. Always emits a
  * relative src, a srcset across the generated widths, explicit dimensions where

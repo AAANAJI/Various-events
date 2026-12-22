@@ -237,9 +237,19 @@ on the website, both stated in the copy deck: 160+ events and exhibitions,
 client's request).
 
 **Project photographs** — all 20 projects have photographs, supplied by the
-client per page. Several of the photographs the client supplied for the
-services chapter and the mission page were collected from the web rather than
-taken at VARIOUS projects; the client is to confirm the right to use them.
+client per page of the profile. The website shows the same ones: a project's
+(or a part's) `image` is the photograph the profile leads with, and the rest —
+read from `profile.photos` and `profile.gallery`, as they were taken, never the
+`-ext` files — follow on the project's page as a justified block in which no
+photograph is cropped (`photosOf` and `shots` in `build/pages.mjs`). The tiles
+of the kinds of event and the page headers use the client's photographs too.
+The photographs the website showed before (`saudi-cup`, `kleija`, `retal` and
+the like) are still in `assets/img`, but no page uses them.
+
+Several of the photographs the client supplied for the services chapter and
+the mission page were collected from the web rather than taken at VARIOUS
+projects; the client is to confirm the right to use them. The website uses
+none of the ones we identified as such.
 
 **Client logos** — 23 of the 24 clients have a logo (`assets/clients/`;
 official sites, public logo libraries, or the client's own files, mapped by
