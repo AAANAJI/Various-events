@@ -720,11 +720,10 @@
         const lg = $(closing, ':scope > div[style*="top:54px"][style*="z-index:9"]')
         lg.style.left = 'auto'; lg.style.right = '64px'; lg.style.display = 'flex'; lg.style.justifyContent = 'flex-end'
       }
+      // v7 closed the page on the company's registered name and commercial
+      // registration number, in both languages. Neither edition carries that line.
       const [legalAr, legalEn] = block.querySelectorAll('div[style*="margin-top"]:not([style*="padding"])')
-      const legal = EN ? legalEn : legalAr
-      ;(EN ? legalAr : legalEn).remove()
-      legal.textContent = L(C.legal)
-      if (EN) { legal.style.textAlign = 'left'; legal.style.direction = 'ltr' }
+      legalAr.remove(); legalEn.remove()
     }
 
     /* ── Chapter dividers, cloned from v7's PAUSE page on navy ────────── */

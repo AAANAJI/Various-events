@@ -62,10 +62,6 @@ const content = {
   contact: site.contact,
   workLead: projects.workIntro.lead,
   contactLinks: { whatsapp: site.contact.whatsappHref },
-  legal: {
-    ar: 'شركة الفعاليات المتنوعة لتنظيم المعارض والمؤتمرات — سجل تجاري 1010960212',
-    en: 'Various Events Company for Organizing Exhibitions and Conferences — CR 1010960212',
-  },
   about: pages.about, vision: pages.vision, values: pages.values, method: pages.method, why: pages.why,
   eventTypes: services.eventTypes, frameworkAgreements: services.frameworkAgreements,
   solutions: services.solutions, ownerServices: services.ownerServices,
@@ -136,7 +132,7 @@ async function flatten(page) {
 
 const { chromium } = await loadPlaywright()
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'] })
-const outNames = { ar: 'VARIOUS-Profile-AR-2026-v25', en: 'VARIOUS-Profile-EN-2026-v25' }
+const outNames = { ar: 'VARIOUS-Profile-AR-2026-v26', en: 'VARIOUS-Profile-EN-2026-v26' }
 
 for (const lang of ['ar', 'en']) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: BAKE_SCALE })
