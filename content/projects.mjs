@@ -50,7 +50,7 @@ export const projects = [
   {
     slug: 'moh-nonprofit-pavilion',
     image: 'moh-nonprofit',
-    profile: { photos: ['moh-a'], layout: 'wide' },
+    profile: { photos: ['moh-a-ext'] },
     category: 'exhibitions',
     client: "وزارة الصحة",
     title: {
@@ -109,7 +109,7 @@ export const projects = [
   {
     slug: 'obeikan-health',
     image: 'obeikan',
-    profile: { photos: ['obeikan-b'] },
+    profile: { photos: ['obeikan-b-ext'] },
     category: 'exhibitions',
     client: "العبيكان",
     title: {
@@ -126,6 +126,7 @@ export const projects = [
   {
     slug: 'moe-education-exhibition',
     image: 'moe-a',
+    profile: { photos: ['moe-a-ext'] },
     category: 'exhibitions',
     client: "وزارة التعليم",
     title: {
@@ -160,7 +161,7 @@ export const projects = [
       {
         title: { ar: "كأس السعودية", en: "The Saudi Cup" },
         image: 'saudi-cup',
-        profile: { photos: ['saudi-cup-b', 'saudi-cup-a'], layout: 'inset' },
+        profile: { photos: ['saudi-cup-b', 'saudi-cup-a'], layout: 'pair', split: 0.54, pos: ['6% 50%', '70% 50%'] },
         text: {
           ar: "كأس السعودية أحد أبرز الأحداث الرياضية في المملكة، وأغلى سباقات الخيل في العالم. نفّذنا لوزارة الثقافة تجهيزات الحدث، من البوابات والممرات إلى المجسّمات واللوحات، بتفاصيل تعكس الهوية الثقافية السعودية.",
           en: "The Saudi Cup is one of the Kingdom's landmark sporting events and the world's richest horse race. For the Ministry of Culture we built the event's installations, from gateways and walkways to feature structures and signage, with details that reflect Saudi cultural identity.",
@@ -180,7 +181,7 @@ export const projects = [
       {
         title: { ar: "مهرجان الكليجا", en: "Kleija Festival" },
         image: 'kleija',
-        profile: { photos: ['kleija-b'] },
+        profile: { photos: ['kleija-b-ext'] },
         text: {
           ar: "مهرجان بهوية مكانية تحتفي بالموروث وتجربة عائلية تنتقل بين الأجنحة والمسرح ومناطق التفاعل. صمّمناه ونفّذناه، ووفّرنا الهدايا والمضيفين.",
           en: "A festival with a sense of place that celebrates heritage, and a family experience moving between stalls, stage, and interaction zones. We designed and delivered it, and supplied gifts and hosts.",
@@ -190,7 +191,7 @@ export const projects = [
       {
         title: { ar: "يوم خصوصية البيانات", en: "Data Privacy Day" },
         image: 'data-privacy',
-        profile: { photos: ['data-privacy-a', 'data-privacy-b'], layout: 'inset' },
+        profile: { photos: ['data-privacy-a', 'data-privacy-b'], layout: 'corner', inset: [350, 470] },
         text: {
           ar: "فعالية توعوية بمناطق تفاعلية قرّبت موضوعًا تقنيًا من جمهور واسع. صمّمناها ونفّذناها.",
           en: "An awareness event with interaction zones that made a technical subject accessible to a broad audience. We designed and delivered it.",
@@ -202,7 +203,7 @@ export const projects = [
   {
     slug: 'saso-boulevard-city',
     image: 'saso',
-    profile: { photos: ['saso-a', 'saso-b'], layout: 'inset' },
+    profile: { photos: ['saso-a', 'saso-b'], layout: 'corner', inset: [320, 420] },
     category: 'exhibitions',
     client: "الهيئة السعودية للمواصفات والمقاييس والجودة",
     title: {
@@ -244,7 +245,7 @@ export const projects = [
           en: "Snood's stand at the Hajj Conference & Exhibition 2024, Jeddah Super Dome, under its previous identity. We designed and delivered it.",
         },
         scope: [{ ar: "تصميم", en: "Design" }, { ar: "تنفيذ", en: "Delivery" }],
-        profile: { photos: ['snood-h24'], logo: 'snood-old.png', eventLogo: 'event-hajj.png' },
+        profile: { photos: ['snood-h24-ext'], logo: 'snood-old.png', eventLogo: 'event-hajj.png' },
       },
       {
         title: { ar: "منتدى العمرة والزيارة", en: "Umrah & Ziyarah Forum" },
@@ -303,6 +304,7 @@ export const projects = [
   {
     slug: 'btc-networks-black-hat',
     image: 'btc',
+    profile: { photos: ['btc-ext'] },
     category: 'exhibitions',
     client: "بُعد للاتصالات",
     title: {
@@ -387,7 +389,7 @@ export const projects = [
   {
     slug: 'tahakom-ceos-meeting',
     image: 'tahakom',
-    profile: { photos: ['tahakom-a', 'tahakom-b'], layout: 'stack2', gallery: { photos: ['tahakom-c', 'tahakom-d'], layout: 'cols2' } },
+    profile: { photos: ['tahakom-a', 'tahakom-b'], layout: 'stack2', gallery: { photos: ['tahakom-c-ext', 'tahakom-d-ext'], layout: 'cols2' } },
     category: 'conferences',
     client: "شركة تحكم التقنية",
     title: {
@@ -421,6 +423,7 @@ export const projects = [
   {
     slug: 'sinclair',
     image: 'sinclair',
+    profile: { photos: ['sinclair-ext'] },
     category: 'conferences',
     client: "سنكلير",
     title: {
@@ -454,7 +457,7 @@ export const projects = [
   {
     slug: 'tahakom-great-place-to-work',
     image: 'tahakom-gptw',
-    profile: { photos: ['gptw-b', 'gptw-a', 'gptw-c'], layout: 'hero2' },
+    profile: { photos: ['gptw-b', 'gptw-c', 'gptw-a'], layout: 'hero2', hero: 420, feather: 80, pos: ['50% 30%', '50% 50%', '50% 70%'] },
     category: 'ceremonies',
     client: "شركة تحكم التقنية",
     title: {
@@ -505,7 +508,7 @@ export const projects = [
   {
     slug: 'sab-founding-day',
     image: 'sab-founding-day',
-    profile: { photos: ['sab-a', 'sab-d'], layout: 'inset', inset: [250, 250], gallery: { photos: ['sab-b', 'sab-c'], layout: 'cols2' } },
+    profile: { photos: ['sab-a', 'sab-d'], layout: 'corner', inset: [330, 330], gallery: { photos: ['sab-b', 'sab-c'], layout: 'cols2' } },
     category: 'ceremonies',
     client: "البنك الأول",
     title: {

@@ -396,18 +396,18 @@ export const ownerServices = [
 // our own work (assets/img). The website lists every group on its own page
 // and does not use these.
 export const solutionSpreads = [
-  { groups: ['planning', 'project-management'], images: ['sol-planning'] },
+  { groups: ['planning', 'project-management'], images: ['sol-planning-ext'] },
   { groups: ['design', 'engineering'],          images: ['sol-design-1', 'sol-design-2'] },
   { groups: ['fabrication', 'venue'],           images: ['sol-fabrication-1', 'sol-fabrication-2'] },
   { groups: ['avl'],                            images: ['sol-avl-1', 'sol-avl-2'] },
-  { groups: ['technology'],                     images: ['sol-technology'], fit: 'cover', pos: ['82% 50%'] },
+  { groups: ['technology'],                     images: ['sol-technology-ext'] },
   { groups: ['agenda', 'protocol'],             images: ['sol-agenda-1', 'sol-agenda-2'] },
   { groups: ['crowd', 'hospitality'],           images: ['sol-hospitality'] },
-  { groups: ['advertising', 'documentation'],   images: ['sol-media'] },
+  { groups: ['advertising', 'documentation'],   images: ['sol-media-ext'] },
 ]
 export const ownerSpreads = [
   { groups: ['show-planning', 'stands'],        images: ['own-planning'] },
-  { groups: ['infrastructure', 'identity'],     images: ['own-identity'] },
+  { groups: ['infrastructure', 'identity'],     images: ['own-identity-ext'] },
   { groups: ['visitors', 'exhibitors'],         images: ['own-visitors'] },
   { groups: ['operations', 'closing'],          images: ['own-operations'] },
 ]

@@ -102,24 +102,104 @@
         (line ? `<polygon points="${CHEV[c].map(pt => at(c, pt, x, y, k)).join(' ')}" fill="none" stroke="rgba(255,255,255,${line})" stroke-width="1"/>` : '')).join('')}</svg>`
     }
 
-    /* ── Photographs. A frame takes one photograph or several, set as a
-       mosaic whose seams are the page's own ground. A layout is a list of
-       boxes in the frame's own pixels; `flip` mirrors it so the first
-       photograph leads from the reading side. ──────────────────────────── */
-    const GAP = 6
-    const tile = (n, [x, y, w, h], pos, extra = '') => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden">
-      <img src="${A.photos[n]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${pos || '50% 50%'}">${extra}</div>`
-    const capPill = (t, side, pad) => `<div data-keep-fs="1" style="position:absolute;bottom:14px;${side}:${pad}px;display:flex;align-items:center;gap:9px;padding:6px 13px;background:rgba(15,27,40,.86);color:#ffffff;font-size:15px;font-weight:600;line-height:1.3;direction:${dir}"><span style="width:14px;height:3px;background:linear-gradient(90deg,#afda68,#457a2e)"></span>${esc(t)}</div>`
-    const flipBoxes = (boxes, W) => boxes.map(([x, y, w, h]) => [W - x - w, y, w, h])
-    const LAYOUT = {
-      one: () => [[0, 0, 660, 720]],
-      stack2: () => [[0, 0, 660, 357], [0, 363, 660, 357]],
-      bands: () => [[0, 0, 660, 236], [0, 242, 660, 236], [0, 484, 660, 236]],
-      hero2: o => { const H = o.hero || 420, [a, b] = o.split || [1, 1], w1 = Math.round(654 * a / (a + b)); return [[0, 0, 660, H], [0, H + GAP, w1, 714 - H], [w1 + GAP, H + GAP, 654 - w1, 714 - H]] },
-      hero3: o => { const H = o.hero || 430; return [[0, 0, 660, H], [0, H + GAP, 216, 714 - H], [222, H + GAP, 216, 714 - H], [444, H + GAP, 216, 714 - H]] },
-      quad: () => [[0, 0, 327, 484], [333, 0, 327, 484], [0, 490, 384, 230], [390, 490, 270, 230]],          // two tall over two wide
-      cols2: () => [[0, 0, 637, 620], [643, 0, 637, 620]],                                     // gallery pages: the full width
-      big2: () => [[0, 0, 760, 620], [766, 0, 514, 307], [766, 313, 514, 307]],
+    /* ── Photographs. A frame takes one photograph or several. Several are a
+       montage: each photograph dissolves into the next along a soft seam that
+       leans a little, as the mark's chevrons do — no gaps, no frames, and no
+       picture set on top of another. A layout is a tree of layers in the
+       frame's own pixels: a layer fades in over what lies beneath it on the
+       sides it names, and a group of layers fades in as one. `flip` mirrors a
+       layout so the first photograph leads from the reading side. ────────── */
+    const rad = d => d * Math.PI / 180
+    const SIDE = { top: 180, right: 270, bottom: 0, left: 90 }
+    const TILT = { row: -5, col: 8 }                     // the lean of a seam between rows, and of one between columns
+    // how far a seam's dissolve reaches either side of its centre line
+    const reach = (len, tilt, F) => Math.ceil((len * Math.sin(rad(Math.abs(tilt))) + F) / (2 * Math.cos(rad(tilt))))
+    const picture = (n, pos) => `<img src="${A.photos[n]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${pos || '50% 50%'}">`
+    // A dissolve eases in and out rather than running straight, so the stretch where
+    // two photographs show at once is short and neither reads as a ghost of the other.
+    const EASE = [[0, 0], [0.2, 0.104], [0.4, 0.352], [0.6, 0.648], [0.8, 0.896], [1, 1]]
+    const ramp = (from, F, rise = true) => EASE.map(([t, v]) => `rgba(0,0,0,${rise ? v : 1 - v}) ${(from + t * F).toFixed(1)}px`).join(',')
+    const fadeCss = (side, tilt, F, w, h, flip) => {
+      const S = (side === 'top' || side === 'bottom' ? w : h) * Math.sin(rad(Math.abs(tilt))), a = SIDE[side] + tilt
+      const g = `linear-gradient(${flip ? 360 - a : a}deg,${ramp(S, F)})`
+      return `-webkit-mask-image:${g};mask-image:${g}`
+    }
+    const layer = (node, PW, flip, names, pos) => {
+      let [x, y, w, h] = node.box
+      if (flip) x = PW - x - w
+      const masks = (node.fade || []).map(([side, tilt, F]) => fadeCss(side, tilt, F, w, h, flip))
+      let inner = node.kids ? node.kids.map(k => layer(k, w, flip, names, pos)).join('') : picture(names[node.photo], pos[node.photo])
+      for (const m of masks.slice(1)) inner = `<div style="position:absolute;inset:0;${m}">${inner}</div>`
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;${masks[0] || ''}">${inner}</div>`
+    }
+    // two layers one above the other, meeting along a seam at Y — and two side by side, meeting at X
+    const rows = (W, H, Y, upper, lower, F = 110, tilt = TILT.row) => { const k = reach(W, tilt, F)
+      return [{ ...upper, box: [0, 0, W, Y + k] }, { ...lower, box: [0, Y - k, W, H - Y + k], fade: [['top', tilt, F]] }] }
+    const cols = (W, H, X, first, second, F = 100, tilt = TILT.col) => { const k = reach(H, tilt, F)
+      return [{ ...first, box: [0, 0, X + k, H] }, { ...second, box: [X - k, 0, W - X + k, H], fade: [['left', tilt, F]] }] }
+    // Each layout gives its layers and, for captions, the plain box each photograph leads in.
+    const MONTAGE = {
+      one: (W, H) => ({ layers: [{ photo: 0, box: [0, 0, W, H] }], boxes: [[0, 0, W, H]] }),
+      // one above the other
+      duo: (W, H, o) => { const Y = Math.round(H * (o.split || 0.5))
+        return { layers: rows(W, H, Y, { photo: 0 }, { photo: 1 }, o.feather || 120), boxes: [[0, 0, W, Y], [0, Y, W, H - Y]] } },
+      // side by side
+      pair: (W, H, o) => { const X = Math.round(W * (o.split || 0.5))
+        return { layers: cols(W, H, X, { photo: 0 }, { photo: 1 }, o.feather || 120), boxes: [[0, 0, X, H], [X, 0, W - X, H]] } },
+      // one across the frame, the second rising softly out of its outer lower corner
+      corner: (W, H, o) => { const [w, h] = o.inset || [340, 400], F = o.feather || 90
+        return { layers: [{ photo: 0, box: [0, 0, W, H] }, { photo: 1, box: [W - w, H - h, w, h], fade: [['top', TILT.row, F], ['left', TILT.col, F]] }],
+          boxes: [[0, 0, W, H], [W - w, H - h, w, h]] } },
+      // three bands
+      bands: (W, H) => { const F = 90, k = reach(W, TILT.row, F), Y1 = Math.round(H / 3), Y2 = Math.round(2 * H / 3), f = [['top', TILT.row, F]]
+        return { layers: [{ photo: 0, box: [0, 0, W, Y1 + k] }, { photo: 1, box: [0, Y1 - k, W, Y2 - Y1 + 2 * k], fade: f }, { photo: 2, box: [0, Y2 - k, W, H - Y2 + k], fade: f }],
+          boxes: [[0, 0, W, Y1], [0, Y1, W, Y2 - Y1], [0, Y2, W, H - Y2]] } },
+      // one leading photograph over two
+      hero2: (W, H, o) => { const Y = o.hero || 400, [a, b] = o.split || [1, 1], X = Math.round(W * a / (a + b)), F = o.feather || 110, k = reach(W, TILT.row, F), h = H - Y + k
+        return { layers: [{ photo: 0, box: [0, 0, W, Y + k] }, { box: [0, Y - k, W, h], fade: [['top', TILT.row, F]], kids: cols(W, h, X, { photo: 1 }, { photo: 2 }, 90) }],
+          boxes: [[0, 0, W, Y], [0, Y, X, H - Y], [X, Y, W - X, H - Y]] } },
+      // one leading photograph over three
+      hero3: (W, H, o) => { const Y = o.hero || 420, F = 110, k = reach(W, TILT.row, F), h = H - Y + k, t = Math.round(W / 3), G = 64, g = reach(h, TILT.col, G), f = [['left', TILT.col, G]]
+        return { layers: [{ photo: 0, box: [0, 0, W, Y + k] }, { box: [0, Y - k, W, h], fade: [['top', TILT.row, F]], kids: [
+          { photo: 1, box: [0, 0, t + g, h] }, { photo: 2, box: [t - g, 0, t + 2 * g, h], fade: f }, { photo: 3, box: [2 * t - g, 0, W - 2 * t + g, h], fade: f }] }],
+          boxes: [[0, 0, W, Y], [0, Y, t, H - Y], [t, Y, t, H - Y], [2 * t, Y, W - 2 * t, H - Y]] } },
+      // two tall over two wide
+      quad: (W, H, o) => { const Y = o.hero || 470, X1 = Math.round(W / 2), X2 = Math.round(W * 0.58), F = 100, k = reach(W, TILT.row, F)
+        return { layers: [{ box: [0, 0, W, Y + k], kids: cols(W, Y + k, X1, { photo: 0 }, { photo: 1 }, 90) },
+          { box: [0, Y - k, W, H - Y + k], fade: [['top', TILT.row, F]], kids: cols(W, H - Y + k, X2, { photo: 2 }, { photo: 3 }, 80) }],
+          boxes: [[0, 0, X1, Y], [X1, 0, W - X1, Y], [0, Y, X2, H - Y], [X2, Y, W - X2, H - Y]] } },
+      // one large beside two, for the full-width gallery pages
+      big2: (W, H, o) => { const X = Math.round(W * (o.split || 0.6)), F = 150, k = reach(H, TILT.col, F), w = W - X + k, Y = Math.round(H / 2)
+        return { layers: [{ photo: 0, box: [0, 0, X + k, H] }, { box: [X - k, 0, w, H], fade: [['left', TILT.col, F]], kids: rows(w, H, Y, { photo: 1 }, { photo: 2 }, 90) }],
+          boxes: [[0, 0, X, H], [X, 0, W - X, Y], [X, Y, W - X, H - Y]] } },
+    }
+    MONTAGE.stack2 = MONTAGE.duo; MONTAGE.cols2 = MONTAGE.pair
+    const capPill = (t, at) => `<div data-keep-fs="1" style="position:absolute;${at};display:flex;align-items:center;gap:9px;padding:6px 13px;background:rgba(15,27,40,.86);color:#ffffff;font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;direction:${dir}"><span style="width:14px;height:3px;background:linear-gradient(90deg,#afda68,#457a2e)"></span>${esc(t)}</div>`
+    // A montage in a W × H frame. A caption sits inside its own photograph, clear of
+    // the seams: at the page's outer edge when the photograph spans the frame and
+    // centred when it does not; at its foot, or above the seam where another
+    // photograph dissolves in beneath it — and in a column of bands, at each band's head.
+    // Several photographs are flattened into one picture before the PDF is written
+    // (revise-v7.mjs does it, from `data-bake`): a CSS mask does not survive every PDF
+    // viewer, a plain picture does. What is flattened always stands on an opaque ground.
+    const bake = (inner, ground = NAVY) => `<div data-bake="1" style="position:absolute;inset:0;overflow:hidden;background:${ground}">${inner}</div>`
+    const montage = (kind, W, H, names, o = {}, flip = false, captions = [], capSide = 'right', edgePad = 14) => {
+      const m = MONTAGE[kind](W, H, o)
+      const caps = captions.map((c, i) => {
+        if (!c) return ''
+        let [x, y, w, h] = m.boxes[i]
+        if (flip) x = W - x - w
+        const across = w > W - 4 ? `${capSide}:${edgePad}px` : 'left:50%;transform:translateX(-50%)'
+        const down = kind === 'bands' ? 'top:30px' : `bottom:${y + h < H - 4 ? 84 : 14}px`
+        return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px">${capPill(c, `${down};${across}`)}</div>`
+      }).join('')
+      const layers = m.layers.map(l => layer(l, W, flip, names, o.pos || [])).join('')
+      return (m.layers.length > 1 && o.bake !== false ? bake(layers) : layers) + caps
+    }
+    // A photograph shown whole on a field: its upper and lower edges dissolve into the field.
+    const afloat = (n, [x, y, w, h], pos, F = 64) => {
+      const g = `linear-gradient(180deg,${ramp(0, F)},${ramp(h - F, F, false)})`
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;-webkit-mask-image:${g};mask-image:${g}">${picture(n, pos)}</div>`
     }
 
     /* ── Cover ─────────────────────────────────────────────────────────── */
@@ -127,25 +207,33 @@
       [3, -95, 246, 5.2, 0.14, 0.46], [0, 477, 857, 4.4, 0.12, 0.42], [1, 650, -114, 3.6, 0.10, 0.38],
       [2, 1357, 531, 6.4, 0.07, 0.30], [3, 1048, 608, 2.6, 0.09, 0.34], [1, 1095, -29, 1.7, 0.10, 0.36],
     ]
+    // the Arabic cover keeps them off the two visitors and off the title, its line and the page number
+    const COVER_SHARDS_AR = [
+      [3, -178, 246, 5.2, 0.14, 0.46], [0, 477, 857, 4.4, 0.12, 0.42], [1, 650, -114, 3.6, 0.10, 0.38],
+      [2, 1532, 700, 6.4, 0.07, 0.30], [3, 820, 640, 2.2, 0.09, 0.34], [1, 1095, -29, 1.7, 0.10, 0.36],
+    ]
     {
       const box = $(P(1), ':scope > div[style*="right:72px;top:190px"]')
       const [eyebrow, title, nameEn, tagBox] = box.children
       eyebrow.classList.remove('lt'); eyebrow.textContent = EN ? 'COMPANY PROFILE — 2026' : 'الملف التعريفي — 2026'
       title.innerHTML = EN ? 'VARIOUS<br>Exhibitions &amp; Conferences' : 'فاريوس<br>لتنظيم المعارض والمؤتمرات'
       title.style.fontSize = (EN ? 56 : 60) + 'px'
-      // The client's proposed cover: the photograph nearly whole — the heritage
-      // wall on the left, the two visitors on the right — with navy rising from
-      // the title's side and the identity's shards across it. As in the
-      // proposal, the small line above the title sits clear of the visitors.
+      // The client's photograph, with the two visitors clear of the title: on the
+      // right in the left-to-right edition, where the photograph is nearly whole;
+      // on the left in the Arabic one, where the scene carries on to the right
+      // beneath the title — that stretch is an outpainted continuation of the
+      // photograph, softened, and navy rises over it from the title's side.
       const bg = $(P(1), ':scope > div[style*="position:absolute;inset:0"]')
+      const AR_COVER = { scale: 0.64, from: 1060, top: -14 }              // page px per pixel of the 2000-pixel photograph; its x at the page's left edge
       bg.innerHTML = `<div style="position:absolute;inset:0;overflow:hidden;background:${NAVY}">
-        <img src="${A.photos['cover-photo']}" style="position:absolute;left:-65px;top:${EN ? -38 : -72}px;width:1364px;height:auto;max-width:none">
+        ${EN
+          ? `<img src="${A.photos['cover-photo']}" style="position:absolute;left:-28px;top:-38px;width:1364px;height:auto;max-width:none">`
+          : `<img src="${A.photos['cover-photo-ext']}" style="position:absolute;left:${Math.round((900 - AR_COVER.from) * AR_COVER.scale)}px;top:${AR_COVER.top}px;width:${Math.round(2100 * AR_COVER.scale)}px;height:auto;max-width:none">`}
         <div style="position:absolute;inset:0;background:${EN
           ? `linear-gradient(90deg,rgba(15,27,40,.92) 0%,rgba(15,27,40,.84) 24%,rgba(15,27,40,.52) 44%,rgba(15,27,40,.14) 62%,rgba(15,27,40,.10) 100%)`
-          : `linear-gradient(90deg,rgba(15,27,40,.08) 0%,rgba(15,27,40,.12) 40%,rgba(15,27,40,.42) 60%,rgba(15,27,40,.66) 82%,rgba(15,27,40,.86) 100%)`}"></div>
+          : `linear-gradient(90deg,rgba(15,27,40,.10) 0%,rgba(15,27,40,.08) 37%,rgba(15,27,40,.50) 45%,rgba(15,27,40,.80) 54%,rgba(15,27,40,.89) 66%,rgba(15,27,40,.94) 100%)`}"></div>
         <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,27,40,.74) 0%,rgba(15,27,40,0) 32%)"></div>
-        ${EN ? '' : `<div style="position:absolute;inset:0;background:radial-gradient(ellipse 600px 240px at 890px 345px,rgba(15,27,40,.56) 0%,rgba(15,27,40,.40) 45%,rgba(15,27,40,0) 100%)"></div>`}
-        ${shards(1280, 720, COVER_SHARDS, EN)}</div>`
+        ${shards(1280, 720, EN ? COVER_SHARDS : COVER_SHARDS_AR, EN)}</div>`
       box.style.top = '226px'
       eyebrow.style.position = 'absolute'; eyebrow.style.top = '-150px'; eyebrow.style[start] = '0'; eyebrow.style.whiteSpace = 'nowrap'
       if (EN) {
@@ -276,11 +364,17 @@
     const partOne = (() => {
       const pg = svcTpl.cloneNode(true)
       const box = keep(svcBody(pg))
-      box.setAttribute('style', `position:absolute;top:152px;right:72px;left:72px;height:488px;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:1fr 1fr;gap:12px;direction:${dir}`)
+      // 1136px in four columns of 275px with 12px gutters: a tile is 275px wide, or 562px across two — whole pixels
+      box.setAttribute('style', `position:absolute;top:152px;right:72px;left:72px;height:488px;display:grid;grid-template-columns:repeat(4,275px);grid-template-rows:238px 238px;gap:12px;direction:${dir}`)
       const span = [6, 3, 3, 3, 3, 3, 3]
+      const tileW = n => (n === 6 ? 562 : 275)
+      // photographs side by side in one tile, each dissolving into the next
+      const strip = (names, W, H, pos) => { const n = names.length, F = n > 2 ? 60 : 90, k = reach(H, TILT.col, F)
+        return names.map((nm, i) => { const x0 = Math.round(W * i / n), x1 = Math.round(W * (i + 1) / n)
+          return layer({ photo: i, box: [i ? x0 - k : 0, 0, (i ? k : 0) + (x1 - x0) + (i < n - 1 ? k : 0), H], fade: i ? [['left', TILT.col, F]] : [] }, W, false, names, pos) }).join('') }
       const POS = { 'svc-festivals': '50% 30%', 'svc-meetings': '50% 40%', 'svc-framework': '50% 60%', 'svc-conferences': '50% 45%', 'svc-exhibitions-4': '40% 50%' }
-      box.innerHTML = [...C.eventTypes, C.frameworkAgreements].map((e, i) => `<div style="position:relative;overflow:hidden;background:${NAVY};grid-column:span ${span[i]}">
-        <div style="position:absolute;inset:0;display:flex;gap:3px;direction:ltr">${e.photos.map(n => `<div style="position:relative;flex:1;overflow:hidden"><img src="${A.photos[n]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${POS[n] || '50% 50%'}"></div>`).join('')}</div>
+      box.innerHTML = [...C.eventTypes, C.frameworkAgreements].map((e, i) => `<div style="position:relative;overflow:hidden;background:${NAVY};grid-column:span ${span[i] / 3}">
+        <div style="position:absolute;inset:0;direction:ltr">${e.photos.length > 1 ? bake(strip(e.photos, tileW(span[i]), 238, e.photos.map(n => POS[n]))) : picture(e.photos[0], POS[e.photos[0]])}</div>
         <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,40,.05) 0%,rgba(15,27,40,.12) 45%,rgba(15,27,40,.92) 100%)"></div>
         <div style="position:absolute;${start}:20px;${end}:20px;bottom:18px;text-align:${start}">
           <span style="display:block;width:40px;height:4px;background:linear-gradient(90deg,#afda68,#457a2e);margin-bottom:11px"></span>
@@ -307,13 +401,13 @@
     const panel = (sp, navy, side) => {
       const W = SPREAD.photo, [a, b] = sp.images, pos = sp.pos || []
       if (b) {
-        const ha = Math.round(Math.min(470, Math.max(250, (720 - GAP) * (1 / ratio(a)) / (1 / ratio(a) + 1 / ratio(b)))))
-        return tile(a, [0, 0, W, ha], pos[0]) + tile(b, [0, ha + GAP, W, 720 - GAP - ha], pos[1])
+        const ha = Math.round(Math.min(450, Math.max(270, 720 * (1 / ratio(a)) / (1 / ratio(a) + 1 / ratio(b)))))
+        return montage('duo', W, 720, sp.images, { split: ha / 720, feather: 110, pos }, side === 'left')
       }
-      if (sp.fit === 'cover' || ratio(a) < 0.8) return tile(a, [0, 0, W, 720], pos[0])
+      if (sp.fit === 'cover' || ratio(a) < 0.8) return picture(a, pos[0])
       const h = Math.round(Math.min(520, Math.max(400, W / ratio(a)))), y = Math.round((720 - h) / 2)
-      return `<div style="position:absolute;inset:0;background:${navy ? '#152433' : NAVY}">${shards(W, 720, [[0, 260, 150, 3.2, 0.07, 0.28], [1, 190, 590, 3.2, 0.07, 0.28], [3, 70, 84, 1.4, 0.06, 0.26], [2, 372, 664, 1.4, 0.06, 0.26]])}</div>` +
-        tile(a, [0, y, W, h], pos[0])
+      return bake(shards(W, 720, [[0, 260, 150, 3.2, 0.07, 0.28], [1, 190, 590, 3.2, 0.07, 0.28], [3, 70, 84, 1.4, 0.06, 0.26], [2, 372, 664, 1.4, 0.06, 0.26]]) +
+        afloat(a, [0, y, W, h], pos[0]), navy ? '#152433' : NAVY)
     }
     const spreadPage = (sp, groups, k, count, ar, en, navy) => {
       const side = navy ? end : start, other = side === 'left' ? 'right' : 'left', solo = groups.length === 1   // the longest lists get the page to themselves, in two columns
@@ -440,27 +534,17 @@
       return f
     }
     // The frame of a project page: 660 × 720, the chevron cutting its inner edge.
-    // Layouts are drawn with the inner edge on the left and mirrored when the
-    // photograph is on the page's left, so the widest tile always meets the cut.
+    // Layouts are drawn with the page's outer edge on the right and mirrored when
+    // the photograph is on the page's left.
     const photoFrame = (s, dark) => {
-      const ground = dark ? NAVY : '#ffffff', outer = dark ? 'right' : 'left', o = s.opts || {}, pos = o.pos || []
-      const n = s.photos.length
-      const kind = s.layout || (n === 1 ? 'one' : n === 2 ? 'stack2' : n === 3 ? 'hero2' : 'hero3')
-      const cap = (i, box) => (s.captions && s.captions[i] ? capPill(s.captions[i], outer, outer === 'left' && box[0] < 60 ? 52 : 14) : '')
+      const o = s.opts || {}, n = s.photos.length
+      const kind = s.layout || (n === 1 ? 'one' : n === 2 ? 'duo' : n === 3 ? 'hero2' : 'hero3')
       if (kind === 'wide') {
         const h = Math.round(Math.max(430, 660 / ratio(s.photos[0]))), y = Math.round((720 - h) / 2)
-        return `<div style="position:absolute;inset:0;background:${dark ? '#152433' : NAVY}">${shards(660, 720, [[0, 400, 130, 4.0, 0.07, 0.28], [1, 270, 600, 4.0, 0.07, 0.28], [3, 100, 76, 1.6, 0.06, 0.26], [2, 580, 664, 1.6, 0.06, 0.26]])}</div>` +
-          tile(s.photos[0], [0, y, 660, h], pos[0])
+        return bake(shards(660, 720, [[0, 400, 130, 4.0, 0.07, 0.28], [1, 270, 600, 4.0, 0.07, 0.28], [3, 100, 76, 1.6, 0.06, 0.26], [2, 580, 664, 1.6, 0.06, 0.26]]) +
+          afloat(s.photos[0], [0, y, 660, h], (o.pos || [])[0]), dark ? '#152433' : NAVY)
       }
-      if (kind === 'inset') {
-        const [w, h] = o.inset || [236, 322], x = dark ? 660 - w - 40 : 56, y = 720 - h - 44
-        return tile(s.photos[0], [0, 0, 660, 720], pos[0]) +
-          `<div style="position:absolute;left:${x - GAP}px;top:${y - GAP}px;width:${w + 2 * GAP}px;height:${h + 2 * GAP}px;background:${ground}"></div>` +
-          tile(s.photos[1], [x, y, w, h], pos[1])
-      }
-      let boxes = LAYOUT[kind](o)
-      if (!dark) boxes = flipBoxes(boxes, 660)
-      return `<div style="position:absolute;inset:0;background:${ground}"></div>` + boxes.map((b, i) => tile(s.photos[i], b, pos[i], cap(i, b))).join('')
+      return montage(kind, 660, 720, s.photos, o, !dark, s.captions || [], dark ? 'right' : 'left', dark ? 14 : 52)
     }
     // The client's logo alone — no plate, no frame; white on the dark pages — and
     // beside it, where the content names one, the logo of the event.
@@ -520,10 +604,11 @@
       $(pg, ':scope > div[style*="top:60px"][style*="width:540px"]').remove()
       $(pg, ':scope > div[style*="top:112px"][style*="width:540px"]').remove()
       const g = s.gallery, pos = g.pos || []
-      pg.appendChild(html(`<div style="position:absolute;left:0;right:0;top:0;height:620px;background:${NAVY};z-index:2">${LAYOUT[g.layout](g).map((b, i) => tile(g.photos[i], b, pos[i])).join('')}</div>`))
-      pg.appendChild(keep(html(`<div style="position:absolute;left:0;right:0;bottom:0;height:100px;background:${NAVY};z-index:2">
-        <div style="position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#afda68,#457a2e)"></div>
+      const melt = `linear-gradient(180deg,${ramp(548, 100, false)})`
+      pg.appendChild(html(`<div style="position:absolute;inset:0;z-index:2">${bake(`<div style="position:absolute;left:0;right:0;top:0;height:648px;-webkit-mask-image:${melt};mask-image:${melt}">${montage(g.layout, 1280, 648, g.photos, { ...g, bake: false })}</div>`)}</div>`))
+      pg.appendChild(keep(html(`<div style="position:absolute;left:0;right:0;bottom:0;height:82px;z-index:3">
         <div style="position:absolute;${EN ? 'left' : 'right'}:72px;top:0;bottom:0;display:flex;align-items:center;gap:14px;direction:${dir}">
+          <span style="width:46px;height:3px;background:linear-gradient(90deg,#afda68,#457a2e)"></span>
           <span style="font-size:21px;font-weight:700;color:#ffffff">${esc(s.title)}</span>
           <span style="width:1px;height:22px;background:rgba(255,255,255,.22)"></span>
           <span style="font-size:17px;color:#a9c39a">${EN ? 'Project photographs' : 'صور من المشروع'}</span></div></div>`)))
@@ -542,13 +627,11 @@
       $(pg, ':scope > div[style*="top:60px"][style*="width:540px"]').remove()
       const K = { ...DARK, accent: GOLD.mid, pill: 'rgba(220,185,92,.45)' }
       const X = 664, W = 560, T = 62, H = 596, hero = 336                 // the framed photographs, on the right
-      const boxes = [[0, 0, W, hero], [0, hero + 10, (W - 10) / 2, H - hero - 10], [(W + 10) / 2, hero + 10, (W - 10) / 2, H - hero - 10]]
-      const pos = (s.opts || {}).pos || []
       pg.appendChild(html(`<div style="position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,${GOLD.lo},${GOLD.hi} 50%,${GOLD.lo});z-index:3"></div>`))
       pg.appendChild(html(`<div style="position:absolute;right:-220px;top:-240px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(240,217,138,.13),rgba(240,217,138,0));z-index:1"></div>`))
       pg.appendChild(html(`<div style="position:absolute;left:${X}px;top:${T}px;width:${W}px;height:${H}px;z-index:2">
         <div style="position:absolute;inset:-11px;border:1px solid rgba(220,185,92,.55)"></div>
-        ${boxes.map((b, i) => tile(s.photos[i], b, pos[i], s.captions[i] ? capPill(s.captions[i], 'right', 12) : '')).join('')}</div>`))
+        <div style="position:absolute;inset:0;overflow:hidden;background:${NAVY}">${montage('hero2', W, H, s.photos, { ...(s.opts || {}), hero }, false, s.captions || [], 'right', 12)}</div></div>`))
       const col = $(pg, ':scope > div[style*="top:112px"][style*="width:540px"]')
       keep(col)
       col.setAttribute('style', `position:absolute;top:0;bottom:0;left:72px;width:530px;z-index:2;display:flex;flex-direction:column;justify-content:center;direction:${dir};text-align:${start}`)
@@ -679,7 +762,9 @@
     // Services open on one stand followed from drawing to trophy: the client's six
     // frames, stacked in order as in the client's own example.
     const SEQ_POS = ['50% 42%', '50% 50%', '50% 40%', '50% 38%', '50% 26%', '50% 46%']
-    const sequence = cutPanel(560, SEQ_POS.map((pos, i) => tile('seq-' + (i + 1), [0, i * 120 + (i ? 1 : 0), 560, i ? 119 : 120], pos)).join(''))
+    const SEQ = [1, 2, 3, 4, 5, 6].map(i => 'seq-' + i), SEQ_F = 46, SEQ_TILT = -3, seqK = reach(560, SEQ_TILT, SEQ_F)
+    const sequence = cutPanel(560, bake(SEQ.map((nm, i) => layer({ photo: i, box: [0, i ? i * 120 - seqK : 0, 560, 120 + (i ? seqK : 0) + (i < 5 ? seqK : 0)],
+      fade: i ? [['top', SEQ_TILT, SEQ_F]] : [] }, 560, false, SEQ, SEQ_POS)).join('')))
     // Our work opens on the stands themselves: the client's collage of their models.
     const collage = cutPanel(640, `<img src="${A.photos['work-collage']}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`)
     const D = {

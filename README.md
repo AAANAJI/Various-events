@@ -161,27 +161,58 @@ edition, each as HTML and PDF, with the contents, dividers and page numbers as
 internal links.
 
 The services chapter is three kinds of page, each borrowed from v7: the kinds
-of event as a mosaic of our work (`photos` on each entry of `eventTypes`; a
-kind with several photographs shows them as slices of its tile); the solutions
-as a map in the contents grid; then `solutionSpreads` and `ownerSpreads` in
-`content/services.mjs` — two related groups to a page, or one long list alone,
-beside a panel of one or two photographs (`images`) cut with the project
-pages' chevron. A single wide photograph is shown whole on a navy field rather
-than cropped to the panel's height, unless the spread says `fit: 'cover'`.
-Each group has a pictogram, keyed by its `id` in `v7-transform.js`.
+of event as tiles of our work (`photos` on each entry of `eventTypes`; a kind
+with several photographs shows them side by side in its tile, each dissolving
+into the next); the solutions as a map in the contents grid; then
+`solutionSpreads` and `ownerSpreads` in `content/services.mjs` — two related
+groups to a page, or one long list alone, beside a panel of one or two
+photographs (`images`) cut with the project pages' chevron. A wide photograph
+that cannot fill the panel floats on a navy field, its upper and lower edges
+dissolving into it. Each group has a pictogram, keyed by its `id` in
+`v7-transform.js`.
 
 Project pages read `profile` in `content/projects.mjs`. `photos` and `layout`
-set the photographs in the page's frame (`one`, `stack2`, `inset`, `hero2`,
-`hero3`, `bands`, `quad`, `wide`); `gallery` adds a second page of photographs
-alone. A project with `pages: 'parts'` gives each part a page of its own, and
-a part can name the logo of its edition, the event's logo and a `trophy`: a
-part with a trophy gets the award page — gold where the others are green,
-its photographs framed, the trophy beside the citation.
+set the photographs in the page's frame: `one`; `duo` (one above the other)
+and `pair` (side by side); `corner` (one across the frame, a second rising out
+of its lower outer corner); `hero2` and `hero3` (one leading photograph over
+two or three); `bands`; `quad`; `wide`. `gallery` adds a second page of
+photographs alone (`pair` or `big2`). A project with `pages: 'parts'` gives
+each part a page of its own, and a part can name the logo of its edition, the
+event's logo and a `trophy`: a part with a trophy gets the award page — gold
+where the others are green, its photographs framed, the trophy beside the
+citation.
 
-The cover follows the client's own proposal — their photograph nearly whole,
-the title over it — and carries the identity's shards: the mark's four
-chevrons, set large and translucent (`shards()` in `v7-transform.js`). The
-vision page shows the photograph the client attached for it.
+**Montages.** Wherever a frame holds more than one photograph, the photographs
+dissolve into one another along soft seams that lean a little, as the mark's
+chevrons do: no gaps, no frames, no picture set on top of another (`MONTAGE`,
+`layer()` and `fadeCss()` in `v7-transform.js`). The dissolves are CSS masks,
+and a mask is the one thing here that PDF viewers disagree on — some draw the
+layers hard-edged, some leave hairlines — so `revise-v7.mjs` flattens every
+montage (`data-bake`) into a single picture, a screenshot of it alone at twice
+the page's resolution, before the PDF is written. Captions stay live text.
+
+**Extended photographs.** A landscape photograph in a tall frame used to be
+cropped to half its width, or shown small on a field. Fourteen photographs
+have been outpainted instead (FLUX.2 Pro Outpaint, through Higgsfield): the
+original is kept pixel for pixel and only its surroundings — ceiling and
+floor, or for the cover the hall to the right — are generated. They are the
+`*-ext-*.jpg` files in `assets/img`, each beside the untouched original it
+came from: `kleija-b`, `btc`, `obeikan-b`, `moe-a`, `snood-h24`, `sinclair`,
+`moh-a`, `tahakom-c`, `tahakom-d`, `sol-planning`, `sol-media`,
+`sol-technology`, `own-identity` and `cover-photo`. Only the profile uses
+them; the website keeps the originals. Two were trimmed where the generated
+part had invented lettering (`moh-a` at its right edge, `sol-media` above),
+and the cover's generated stretch is blurred, since it had invented figures.
+A photograph of a crowd (`othaim-a`) was left as it is: extending it would
+mean inventing people.
+
+The cover is the client's photograph with the two visitors clear of the title:
+on the right in the English edition, where the photograph is nearly whole; on
+the left in the Arabic one, where the scene carries on to the right beneath
+the title (the extended photograph) and navy rises over it. It carries the
+identity's shards: the mark's four chevrons, set large and translucent
+(`shards()` in `v7-transform.js`). The vision page shows the photograph the
+client attached for it.
 
 The client's review is applied as written: where a note gives wording, tags or
 a photograph, the content carries it word for word and nothing is added to it.

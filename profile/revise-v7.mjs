@@ -75,7 +75,7 @@ const content = {
 }
 // Every photograph the profile shows: the fixed pages' own, and whatever the
 // content names for a kind of event, a spread, a project or one of its parts.
-const names = new Set(['cover-photo', 'mood-riyadh', 'vision-client', 'mood-city', 'mission-arena', 'work-collage',
+const names = new Set(['cover-photo', 'cover-photo-ext', 'mood-riyadh', 'vision-client', 'mood-city', 'mission-arena', 'work-collage',
   ...[1, 2, 3, 4, 5, 6].map(i => `seq-${i}`)])
 for (const e of [...content.eventTypes, content.frameworkAgreements]) for (const n of e.photos) names.add(n)
 for (const sp of [...content.solutionSpreads, ...content.ownerSpreads]) for (const n of sp.images) names.add(n)
@@ -107,17 +107,45 @@ const assets = {
   mark: dataUri('image/svg+xml', readFileSync(join(ROOT, 'assets/logo/mark.svg'))),
 }
 
+/**
+ * Photographs that dissolve into one another are drawn with CSS masks, and a
+ * mask is the one thing here that PDF viewers disagree on: some draw the
+ * layers hard-edged, some leave hairlines. So every montage (`data-bake`) is
+ * flattened into a single picture — a screenshot of it alone, at twice the
+ * page's resolution — and the PDF carries plain pictures only.
+ */
+const BAKE_SCALE = 2
+async function flatten(page) {
+  await page.addStyleTag({ content: 'html.baking *{visibility:hidden!important}html.baking [data-baking],html.baking [data-baking] *{visibility:visible!important}' })
+  await page.evaluate(() => document.documentElement.classList.add('baking'))
+  let n = 0
+  for (const el of await page.$$('[data-bake]')) {
+    await el.scrollIntoViewIfNeeded()
+    const box = await el.evaluate(e => { e.setAttribute('data-baking', '1'); const r = e.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.width, r.height] })
+    if (box.some(v => Math.abs(v - Math.round(v)) > 0.01)) throw new Error(`a montage is not on whole pixels: ${box.join(', ')}`)
+    const shot = await el.screenshot({ type: 'jpeg', quality: 90 })
+    await el.evaluate((e, src) => {
+      e.removeAttribute('data-baking'); e.removeAttribute('data-bake')
+      e.innerHTML = `<img src="${src}" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">`
+    }, dataUri('image/jpeg', shot))
+    n++
+  }
+  await page.evaluate(() => document.documentElement.classList.remove('baking'))
+  return n
+}
+
 const { chromium } = await loadPlaywright()
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'] })
-const outNames = { ar: 'VARIOUS-Profile-AR-2026-v23', en: 'VARIOUS-Profile-EN-2026-v23' }
+const outNames = { ar: 'VARIOUS-Profile-AR-2026-v24', en: 'VARIOUS-Profile-EN-2026-v24' }
 
 for (const lang of ['ar', 'en']) {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 900 } })
+  const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: BAKE_SCALE })
   await page.goto(pathToFileURL(resolve(src)).href, { waitUntil: 'load', timeout: 180000 })
   const tag = await page.addScriptTag({ path: join(HERE, 'v7-transform.js') })
   const result = await page.evaluate(([l, a]) => window.reviseV7(l, a), [lang, assets])
   await tag.evaluate(s => s.remove())     // the delivered HTML carries no script
   await page.evaluate(() => document.fonts.ready)
+  await flatten(page)
   if (result.leftovers.length) console.warn(`${lang}: Arabic left untranslated:\n  ` + result.leftovers.join('\n  '))
   const html = '<!DOCTYPE html>' + await page.evaluate(() => document.documentElement.outerHTML)
   writeFileSync(join(OUT, outNames[lang] + '.html'), html)
