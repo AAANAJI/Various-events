@@ -158,7 +158,9 @@ has a counterpart for are re-worded in place; pages it has none for (service
 and solution lists, project pages, chapter dividers) are clones of the nearest
 v7 page, filled from the content files. The output is an Arabic and an English
 edition, each as HTML and PDF, with the contents, dividers and page numbers as
-internal links.
+internal links. The rail down each page's edge has a dot for every page and
+the mark on the current one; its dots tighten with the page count, so it ends
+above the page's foot however many pages there are.
 
 The services chapter is three kinds of page, each borrowed from v7: the kinds
 of event as tiles of our work (`photos` on each entry of `eventTypes`; a kind

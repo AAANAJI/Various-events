@@ -830,14 +830,25 @@
       num.innerHTML = `<a href="#p02" style="color:inherit;text-decoration:none">${pageNo(p)}<span style="opacity:.5"> / ${total}</span></a>`
     }
 
-    // The page rail, rebuilt for the new page count.
+    // The page rail, rebuilt for the new page count: a dot for every page, the mark
+    // on this one. v7 drew its 35 pages as 6px dots 8px apart, 493px in all. With
+    // more pages the dots and gaps tighten, so the rail ends above the page's foot
+    // and the mark is on the page for the last page as for the first.
+    const RAIL = (() => {
+      const room = 548 - 17                                  // the rail's longest run, less the mark and its margins
+      const pitch = Math.max(5, Math.min(14, Math.floor(room / (total - 1))))
+      const dot = pitch >= 12 ? 6 : pitch >= 9 ? 5 : pitch >= 7 ? 4 : 3
+      return { dot, gap: pitch - dot }
+    })()
+    const sized = css => css.replace('width:6px;height:6px', `width:${RAIL.dot}px;height:${RAIL.dot}px`)
     for (const p of order) {
       const rail = railOf(p); if (!rail) continue
       const s = dotStyles[p.classList.contains('light') ? 'light' : 'dark'], i = order.indexOf(p)
+      rail.setAttribute('style', rail.getAttribute('style').replace('gap:8px', `gap:${RAIL.gap}px`))
       rail.innerHTML = ''
       for (let k = 0; k < total; k++) {
         if (k === i) { rail.appendChild(markSpan.cloneNode(true)); continue }
-        const dot = document.createElement('span'); dot.setAttribute('style', k < i ? s.done : s.todo); rail.appendChild(dot)
+        const dot = document.createElement('span'); dot.setAttribute('style', sized(k < i ? s.done : s.todo)); rail.appendChild(dot)
       }
     }
 

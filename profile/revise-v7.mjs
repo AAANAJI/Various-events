@@ -136,7 +136,7 @@ async function flatten(page) {
 
 const { chromium } = await loadPlaywright()
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'] })
-const outNames = { ar: 'VARIOUS-Profile-AR-2026-v24', en: 'VARIOUS-Profile-EN-2026-v24' }
+const outNames = { ar: 'VARIOUS-Profile-AR-2026-v25', en: 'VARIOUS-Profile-EN-2026-v25' }
 
 for (const lang of ['ar', 'en']) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: BAKE_SCALE })
