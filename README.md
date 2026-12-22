@@ -19,6 +19,12 @@ site is published from the owner's Mac mini, where the deploy scripts for
 minisrv live (`~/servers/minisrv-sites`). The setup below describes the old
 Vultr host and is kept as the record of how that worked.
 
+The host lets `css/site.css` and `js/site.js` be cached for four hours, at
+Cloudflare's edge and in the browser. Each page asks for them with a stamp of
+their content (`site.css?v=…`), so a deploy never pairs new markup with the
+stylesheet of the build before it. Photographs need no stamp: a changed
+photograph gets a new file name.
+
 ---
 
 ## Quick start

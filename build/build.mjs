@@ -7,6 +7,7 @@
 import { mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 
 import { LANGS, DIR, outDir, rootFrom, linkTo, esc, t, indexImages, widthsFor, walk } from './lib.mjs'
 import { nav, ui } from '../content/site.mjs'
@@ -49,6 +50,14 @@ writeFileSync(join(DIST, 'css/site.css'), css)
 mkdirSync(join(DIST, 'js'), { recursive: true })
 cpSync(join(ROOT, 'src/js/site.js'), join(DIST, 'js/site.js'))
 
+// The host lets the stylesheet and the script be cached for four hours, at the
+// edge and in the browser. Each page therefore asks for them by a stamp of
+// their own content: markup from a new build never meets a stylesheet from the
+// build before it, and an unchanged file keeps its cached copy.
+const stamp = content => createHash('sha256').update(content).digest('hex').slice(0, 8)
+const CSS_STAMP = stamp(css)
+const JS_STAMP = stamp(readFileSync(join(ROOT, 'src/js/site.js')))
+
 /** Wrap a page's body in the full document shell. */
 function document_({ route, lang, title, description, body, heroImage, heroSizes }) {
   const up = rootFrom(route, lang)
@@ -72,7 +81,7 @@ function document_({ route, lang, title, description, body, heroImage, heroSizes
 <link rel="icon" href="${esc(up)}assets/logo/mark.svg" type="image/svg+xml">
 <link rel="preload" href="${esc(up)}assets/fonts/IBMPlexSansArabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${esc(up)}assets/fonts/IBMPlexSansArabic-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${esc(up)}css/site.css">
+<link rel="stylesheet" href="${esc(up)}css/site.css?v=${CSS_STAMP}">
 <!-- Set synchronously, before first paint:
      · \`js\` lets the stylesheet hide what the motion layer animates in, without
        ever hiding it from a visitor whose JavaScript never runs. site.js
@@ -91,7 +100,7 @@ ${body}
 ${footer(route, lang, { nav })}
 <script src="${esc(up)}assets/js/gsap.min.js" defer></script>
 <script src="${esc(up)}assets/js/ScrollTrigger.min.js" defer></script>
-<script src="${esc(up)}js/site.js" defer></script>
+<script src="${esc(up)}js/site.js?v=${JS_STAMP}" defer></script>
 </body>
 </html>
 `
